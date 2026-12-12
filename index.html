@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suraj Web | Professional Website</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header>
+    <a href="#home" class="logo">Suraj<span>Web</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+
+    <nav id="navMenu">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<section id="home" class="hero">
+    <div class="hero-content">
+        <p class="tagline" id="announcementText">WELCOME TO SURAJ WEB</p>
+        <h1>Build Your Digital <span>Future</span></h1>
+        <p>
+            We create modern, professional and responsive
+            websites to help your business grow online.
+        </p>
+        <a href="#services" class="btn">Explore Services</a>
+    </div>
+</section>
+
+<section id="about" class="section">
+    <h2>About <span>Us</span></h2>
+    <div class="about-content">
+        <h3>My Name is Suraj</h3>
+        <p>
+            Welcome to Suraj Web. We focus on creating beautiful,
+            modern and professional websites for businesses and
+            individuals. Our goal is to help businesses grow online
+            with quality digital solutions.
+        </p>
+    </div>
+</section>
+
+<section id="services" class="section">
+    <h2>Our <span>Services</span></h2>
+    <div class="services-container">
+        <div class="service-card">
+            <div class="icon">🌐</div>
+            <h3>Website Design</h3>
+            <p>Beautiful and professional website designs for your business.</p>
+        </div>
+
+        <div class="service-card">
+            <div class="icon">💻</div>
+            <h3>Web Development</h3>
+            <p>Modern and responsive websites for all devices.</p>
+        </div>
+
+        <div class="service-card">
+            <div class="icon">🛒</div>
+            <h3>E-commerce</h3>
+            <p>Online shopping websites for your business.</p>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="section">
+    <h2>Contact <span>Us</span></h2>
+    <div class="contact-container">
+        <form id="contactForm">
+            <input type="text" id="name" placeholder="Your Name" required maxlength="100">
+            <input type="email" id="email" placeholder="Your Email" required maxlength="254">
+            <input type="text" id="subject" placeholder="Subject" required maxlength="150">
+            <textarea id="message" placeholder="Your Message" required maxlength="3000"></textarea>
+
+            <button type="submit" class="btn" id="submitButton">Send Message</button>
+            <p id="successMessage" aria-live="polite"></p>
+        </form>
+    </div>
+</section>
+
+<footer>
+    <h3>Suraj<span>Web</span></h3>
+    <p>Building Your Digital Future.</p>
+    <p>© 2026 Suraj Web. All Rights Reserved.</p>
+</footer>
+
+<a href="https://wa.me/919238407778"
+   class="whatsapp-btn"
+   target="_blank"
+   rel="noopener noreferrer">
+    WhatsApp Us
+</a>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const SUPABASE_URL = "https://nskywauktmzcbrvdomun.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_62d2G69dvv0g_q3_oEF0Ow_GD5LPYnQ";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    // Mobile menu
+    const menuToggle = document.getElementById("menuToggle");
+    const navMenu = document.getElementById("navMenu");
+
+    if (menuToggle && navMenu) {
+        menuToggle.addEventListener("click", function () {
+            navMenu.classList.toggle("active");
+        });
+
+        navMenu.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                navMenu.classList.remove("active");
+            });
+        });
+    }
+
+    // Load website settings
+    try {
+        const { data, error } = await supabaseClient
+            .from("site_settings")
+            .select("site_title, announcement")
+            .eq("id", true)
+            .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+            document.title = data.site_title || "Suraj Web";
+
+            const announcement = document.getElementById("announcementText");
+
+            if (announcement && data.announcement) {
+                announcement.textContent = data.announcement;
+            }
+        }
+    } catch (error) {
+        console.error("Settings loading error:", error);
+    }
+
+    // Contact form
+    const form = document.getElementById("contactForm");
+    const button = document.getElementById("submitButton");
+    const successMessage = document.getElementById("successMessage");
+
+    if (form) {
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const message = document.getElementById("message").value.trim();
+
+            if (!name || !email || !subject || !message) {
+                successMessage.textContent = "Please fill in all fields.";
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Sending...";
+            successMessage.textContent = "";
+
+            try {
+                const { error } = await supabaseClient
+                    .from("messages")
+                    .insert([{ name, email, subject, message }]);
+
+                if (error) throw error;
+
+                successMessage.textContent =
+                    "Thank you! Your message has been sent successfully.";
+
+                form.reset();
+
+            } catch (error) {
+                console.error("Supabase Error:", error);
+
+                successMessage.textContent =
+                    "Sorry! Message could not be sent. Please try again.";
+
+            } finally {
+                button.disabled = false;
+                button.textContent = "Send Message";
+            }
+        });
+    }
+
+    // Visitor tracking
+    try {
+        const { error } = await supabaseClient.rpc("record_visit");
+
+        if (error) {
+            console.error("Visitor tracking error:", error);
+        }
+    } catch (error) {
+        console.error("Visitor tracking error:", error);
+    }
+
+});
+</script>
+
+</body>
+</html>

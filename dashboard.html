@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suraj Web Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --bg:#071426;
+    --panel:#10243d;
+    --card:#071426;
+    --text:#ffffff;
+    --muted:#aebed0;
+    --border:#29425f;
+    --accent:#00c8f0;
+}
+body.light {
+    --bg:#eef3f8;
+    --panel:#ffffff;
+    --card:#f7f9fc;
+    --text:#172b43;
+    --muted:#526579;
+    --border:#cbd6e2;
+    --accent:#008bb0;
+}
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+html {
+    scroll-behavior:smooth;
+    scroll-padding-top:85px;
+}
+body {
+    background:var(--bg);
+    color:var(--text);
+    transition:.2s;
+}
+header {
+    background:var(--panel);
+    padding:16px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    position:sticky;
+    top:0;
+    z-index:100;
+    border-bottom:1px solid var(--border);
+}
+header h2 span {color:var(--accent)}
+button {
+    border:0;
+    border-radius:6px;
+    padding:10px 14px;
+    cursor:pointer;
+    font-weight:bold;
+}
+button:disabled {opacity:.5;cursor:not-allowed}
+.layout {display:flex;align-items:flex-start}
+.sidebar {
+    width:230px;
+    min-width:230px;
+    background:var(--panel);
+    min-height:calc(100vh - 65px);
+    height:calc(100vh - 65px);
+    position:sticky;
+    top:65px;
+    overflow-y:auto;
+    padding:20px 12px;
+    border-right:1px solid var(--border);
+}
+.sidebar h3 {color:var(--accent);padding:10px}
+.sidebar a {
+    display:block;
+    color:var(--text);
+    text-decoration:none;
+    padding:12px;
+    margin-bottom:6px;
+    border-radius:6px;
+}
+.sidebar a:hover,.sidebar a.active {
+    background:var(--accent);
+    color:#071426;
+}
+.container {
+    flex:1;
+    min-width:0;
+    max-width:1400px;
+    margin:25px auto;
+    padding:0 22px;
+}
+.welcome {margin-bottom:25px}
+.welcome p,.note {color:var(--muted);margin-top:8px;line-height:1.5}
+.stats {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(165px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+.stat-card,.box {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    margin-bottom:22px;
+}
+.stat-card h3 {color:var(--muted);font-size:14px}
+.stat-card p {
+    color:var(--accent);
+    font-size:27px;
+    font-weight:bold;
+    margin-top:10px;
+}
+.box h2 {margin-bottom:18px}
+.box h3 {margin-bottom:12px}
+label {display:block;margin-top:8px}
+input,textarea,select {
+    width:100%;
+    padding:11px;
+    margin:7px 0 13px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+}
+textarea {min-height:85px;resize:vertical}
+.primary {background:var(--accent);color:#071426}
+.secondary {background:#405875;color:white}
+.success {background:#20b879;color:white}
+.danger {background:#e74c3c;color:white}
+.warning {background:#e6a23c;color:#17202b}
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+}
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 15px;
+}
+.card {
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:17px;
+    border-radius:8px;
+    margin:12px 0;
+}
+.card h3 {color:var(--accent)}
+.card p {margin:8px 0;overflow-wrap:anywhere}
+.muted {color:var(--muted);font-size:13px}
+.badge {
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:5px;
+    background:#173d59;
+    color:#00d4ff;
+    font-size:12px;
+    margin:5px 0;
+}
+.message-line {
+    color:#ffca58;
+    margin-top:12px;
+    line-height:1.5;
+}
+hr {border:1px solid var(--border);margin:22px 0}
+.analytics-row {margin:14px 0}
+.analytics-label {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:6px;
+}
+.bar-bg {
+    height:12px;
+    background:var(--card);
+    border-radius:10px;
+    overflow:hidden;
+}
+.bar {height:100%;background:var(--accent)}
+.notification {
+    border-left:4px solid var(--accent);
+    padding:12px;
+    background:var(--card);
+    margin:9px 0;
+    border-radius:5px;
+}
+.alert-expiry {
+    border-left:4px solid #e6a23c;
+    padding:12px;
+    background:var(--card);
+    margin:9px 0;
+}
+.alert-danger {border-left-color:#e74c3c}
+.activity-time {color:var(--muted);font-size:13px}
+.hidden {display:none!important}
+.status-live {color:#20b879;font-weight:bold}
+.status-offline {color:#e74c3c;font-weight:bold}
+.top-actions {display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:850px) {
+    .layout {display:block}
+    .sidebar {
+        position:relative;
+        width:100%;
+        height:auto;
+        min-height:0;
+        display:flex;
+        flex-wrap:wrap;
+        gap:5px;
+    }
+    .sidebar h3 {width:100%}
+    .sidebar a {padding:9px;font-size:13px}
+    .container {padding:0 13px}
+}
+@media(max-width:600px) {
+    header {padding:13px}
+    header h2 {font-size:18px}
+    .form-grid {grid-template-columns:1fr}
+    .stat-card,.box {padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Suraj<span>Web Admin</span></h2>
+    <div class="top-actions">
+        <button class="secondary" id="themeButton">🌙 Theme</button>
+        <button class="primary" id="logoutButton">Logout</button>
+    </div>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+    <h3>ADMIN MENU</h3>
+    <a href="#dashboard" class="active">🏠 Dashboard</a>
+    <a href="#notifications">🔔 Notifications</a>
+    <a href="#analytics">📊 Analytics</a>
+    <a href="#settings">⚙️ Website Settings</a>
+    <a href="#domain">🌐 Domain & Hosting</a>
+    <a href="#live">🟢 Live Website</a>
+    <a href="#projects">📁 Client Projects</a>
+    <a href="#messages">✉️ Messages</a>
+    <a href="#activity">📋 Activity History</a>
+    <a href="#backup">💾 Backup</a>
+    <a href="#profile">🔐 Admin Profile</a>
+</nav>
+
+<main class="container">
+
+<section class="welcome" id="dashboard">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome to your Suraj Web Admin Panel.</p>
+    <p class="muted" id="lastUpdated"></p>
+</section>
+
+<section class="stats">
+    <div class="stat-card"><h3>Total Messages</h3><p id="totalMessages">0</p></div>
+    <div class="stat-card"><h3>New Messages</h3><p id="newMessages">0</p></div>
+    <div class="stat-card"><h3>Total Visitors</h3><p id="totalVisitors">0</p></div>
+    <div class="stat-card"><h3>Total Projects</h3><p id="totalProjects">0</p></div>
+    <div class="stat-card"><h3>Pending Projects</h3><p id="pendingProjects">0</p></div>
+    <div class="stat-card"><h3>Total Revenue</h3><p id="totalRevenue">₹0</p></div>
+    <div class="stat-card"><h3>Received Payments</h3><p id="receivedPayments">₹0</p></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="box" id="notifications">
+    <h2>🔔 Notifications Center</h2>
+    <p class="note">New messages, projects और expiry alerts यहाँ दिखाई देंगे।</p>
+    <div id="notificationCount" class="badge">0 Notifications</div>
+    <div id="notificationsList">Loading notifications...</div>
+    <button class="primary" id="refreshNotifications">Refresh Notifications</button>
+</section>
+
+<!-- ANALYTICS -->
+<section class="box" id="analytics">
+    <h2>📊 Analytics</h2>
+    <div class="actions">
+        <button class="primary" id="sevenDays">7 Days</button>
+        <button class="secondary" id="thirtyDays">30 Days</button>
+    </div>
+    <div id="analyticsList">Loading analytics...</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="box" id="settings">
+    <h2>Website Settings</h2>
+    <label>Website Title</label>
+    <input id="siteTitle" placeholder="Website Name">
+    <label>Announcement</label>
+    <textarea id="announcement" placeholder="Website announcement"></textarea>
+    <button class="primary" id="saveSettings">Save Settings</button>
+    <p class="message-line" id="settingsMessage"></p>
+</section>
+
+<!-- DOMAIN -->
+<section class="box" id="domain">
+    <h2>Domain & Hosting</h2>
+    <label>Domain Name</label>
+    <input id="domainName" placeholder="example.com">
+    <label>Domain Registrar</label>
+    <input id="registrar" placeholder="Provider">
+    <label>Hosting Provider</label>
+    <input id="hostingProvider" placeholder="Hosting Company">
+    <div class="form-grid">
+        <div>
+            <label>Domain Expiry</label>
+            <input type="date" id="domainExpiry">
+        </div>
+        <div>
+            <label>Hosting Expiry</label>
+            <input type="date" id="hostingExpiry">
+        </div>
+    </div>
+    <label>Public Website URL</label>
+    <input type="url" id="websiteUrl" placeholder="https://example.com">
+    <label>Notes</label>
+    <textarea id="domainNotes"></textarea>
+    <button class="primary" id="saveDomain">Save Domain Details</button>
+    <p class="message-line" id="domainMessage"></p>
+    <hr>
+    <h3>Expiry Alerts</h3>
+    <div id="expiryAlerts">Loading expiry details...</div>
+</section>
+
+<!-- LIVE WEBSITE -->
+<section class="box" id="live">
+    <h2>Live Website</h2>
+    <p id="liveWebsiteStatus">Website URL not added.</p>
+    <div class="actions">
+        <button class="primary" id="openWebsite">Open Website</button>
+        <button class="success" id="markLive">Mark Live</button>
+        <button class="danger" id="markOffline">Mark Offline</button>
+    </div>
+    <p class="note">यह manual status है, automatic uptime monitoring नहीं।</p>
+</section>
+
+<!-- PROJECTS -->
+<section class="box" id="projects">
+    <h2>Client Projects</h2>
+
+    <h3 id="projectFormTitle">Add New Project</h3>
+    <input type="hidden" id="editProjectId">
+
+    <label>Client Name</label>
+    <input id="clientName" placeholder="Client Name">
+
+    <label>Project Name</label>
+    <input id="projectName" placeholder="Project Name">
+
+    <div class="form-grid">
+        <div>
+            <label>Project Price (₹)</label>
+            <input type="number" id="projectPrice" min="0" step="0.01">
+        </div>
+        <div>
+            <label>Deadline</label>
+            <input type="date" id="projectDeadline">
+        </div>
+    </div>
+
+    <label>Client Email</label>
+    <input type="email" id="clientEmail">
+
+    <label>Client Phone</label>
+    <input type="tel" id="clientPhone">
+
+    <label>Project Status</label>
+    <select id="projectStatus">
+        <option>Pending</option>
+        <option>In Progress</option>
+        <option>Completed</option>
+    </select>
+
+    <label>Payment Status</label>
+    <select id="paymentStatus">
+        <option>Unpaid</option>
+        <option>Partial</option>
+        <option>Paid</option>
+    </select>
+
+    <label>Amount Received (₹)</label>
+    <input type="number" id="amountPaid" min="0" step="0.01" value="0">
+
+    <label>Project Progress (%)</label>
+    <input type="number" id="progress" min="0" max="100" value="0">
+
+    <div class="actions">
+        <button class="primary" id="addProject">Save Project</button>
+        <button class="secondary hidden" id="cancelEdit">Cancel Edit</button>
+    </div>
+
+    <p class="message-line" id="projectMessage"></p>
+
+    <hr>
+    <div class="messages-top">
+        <h3>All Projects</h3>
+        <input type="search" id="projectSearch" placeholder="Search projects...">
+    </div>
+    <button class="success" id="downloadProjects">Download Projects CSV</button>
+    <div id="projectsList">Loading projects...</div>
+</section>
+
+<!-- MESSAGES -->
+<section class="box" id="messages">
+    <div class="messages-top">
+        <h2>Contact Messages</h2>
+        <input type="search" id="searchInput" placeholder="Search messages...">
+    </div>
+    <div class="actions">
+        <button class="success" id="downloadCSV">Download Messages CSV</button>
+    </div>
+    <p class="message-line" id="pageMessage">Loading messages...</p>
+    <div id="messagesList"></div>
+</section>
+
+<!-- ACTIVITY -->
+<section class="box" id="activity">
+    <h2>Login & Recent Activity</h2>
+    <div class="stats">
+        <div class="stat-card"><h3>Login Records</h3><p id="loginCount">0</p></div>
+        <div class="stat-card"><h3>Recent Activities</h3><p id="recentCount">0</p></div>
+    </div>
+    <input type="search" id="activitySearch" placeholder="Search activity...">
+    <select id="activityFilter">
+        <option value="all">All Activities</option>
+        <option value="login">Login / Logout</option>
+        <option value="recent">Other Activities</option>
+    </select>
+    <button class="primary" id="refreshActivity">Refresh Activity</button>
+    <p id="activityMessage" class="message-line"></p>
+    <div id="activityList">Loading activity...</div>
+</section>
+
+<!-- BACKUP -->
+<section class="box" id="backup">
+    <h2>Backup & Restore</h2>
+    <p class="note">Backup में Projects, Website Settings और Domain Details शामिल हैं।</p>
+    <button class="success" id="exportBackup">Download Backup</button>
+    <hr>
+    <label>Restore Backup JSON</label>
+    <input type="file" id="backupFile" accept=".json,application/json">
+    <button class="warning" id="restoreBackup">Restore Backup</button>
+    <p class="message-line" id="backupMessage"></p>
+</section>
+
+<!-- PROFILE -->
+<section class="box" id="profile">
+    <h2>Admin Profile & Security</h2>
+    <p id="adminEmail" class="note">Loading admin details...</p>
+    <label>New Password</label>
+    <input type="password" id="newPassword" minlength="8" placeholder="Minimum 8 characters">
+    <button class="primary" id="changePassword">Update Password</button>
+    <p id="profileMessage" class="message-line"></p>
+    <p class="note">अपना पासवर्ड किसी के साथ साझा न करें।</p>
+</section>
+
+</main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+
+const SUPABASE_URL = "https://nskywauktmzcbrvdomun.supabase.co";
+const SUPABASE_KEY = "sb_publishable_62d2G69dvv0g_q3_oEF0Ow_GD5LPYnQ";
+const ADMIN_UID = "9f6bbfe8-2951-4344-b4b0-b590709e166c";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let allMessages = [];
+let allProjects = [];
+let allActivities = [];
+let currentUser = null;
+let analyticsDays = 7;
+let notificationSignature = "";
+
+function money(value) {
+    return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+function safeDate(value) {
+    if (!value) return "Not added";
+    return new Date(value).toLocaleDateString("en-IN");
+}
+
+async function checkAdmin() {
+    const {data,error} = await db.auth.getSession();
+    if (error || !data.session || data.session.user.id !== ADMIN_UID) {
+        await db.auth.signOut();
+        location.href = "admin.html";
+        return false;
+    }
+    currentUser = data.session.user;
+    $("adminEmail").textContent = "Admin Email: " + (currentUser.email || "Not available");
+    return true;
+}
+
+async function logActivity(activity) {
+    const {error} = await db.from("admin_activity").insert({activity});
+    if (error) console.error("Activity Error:",error.message);
+}
+
+async function loadActivity() {
+    const {data,error} = await db.from("admin_activity")
+        .select("*").order("created_at",{ascending:false}).limit(100);
+
+    if (error) {
+        $("activityList").textContent = error.message;
+        return;
+    }
+
+    allActivities = data || [];
+    $("loginCount").textContent = allActivities.filter(x => /login|logout/i.test(x.activity)).length;
+    $("recentCount").textContent = allActivities.filter(x => !/login|logout/i.test(x.activity)).length;
+    displayActivities();
+}
+
+function displayActivities() {
+    const list = $("activityList");
+    list.replaceChildren();
+
+    const term = $("activitySearch").value.toLowerCase().trim();
+    const filter = $("activityFilter").value;
+
+    const items = allActivities.filter(x => {
+        const login = /login|logout/i.test(x.activity);
+        return (filter === "all" || (filter === "login" && login) || (filter === "recent" && !login))
+            && x.activity.toLowerCase().includes(term);
+    });
+
+    if (!items.length) {
+        list.textContent = "No activity found.";
+        return;
+    }
+
+    items.forEach(x => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const title = document.createElement("h3");
+        title.textContent = x.activity;
+        const date = document.createElement("p");
+        date.className = "activity-time";
+        date.textContent = x.created_at ? new Date(x.created_at).toLocaleString("en-IN") : "";
+        card.append(title,date);
+        list.append(card);
+    });
+}
+
+$("activitySearch").addEventListener("input",displayActivities);
+$("activityFilter").addEventListener("change",displayActivities);
+$("refreshActivity").onclick = loadActivity;
+
+async function loadMessages() {
+    $("pageMessage").textContent = "Loading messages...";
+    const {data,error} = await db.from("messages").select("*")
+        .order("created_at",{ascending:false});
+
+    if (error) {
+        $("pageMessage").textContent = "Message Error: " + error.message;
+        return;
+    }
+
+    allMessages = data || [];
+    $("totalMessages").textContent = allMessages.length;
+    $("newMessages").textContent = allMessages.filter(x => !x.is_read).length;
+    displayMessages(allMessages);
+}
+
+function displayMessages(items) {
+    const list = $("messagesList");
+    list.replaceChildren();
+
+    if (!items.length) {
+        $("pageMessage").textContent = "No messages found.";
+        return;
+    }
+
+    $("pageMessage").textContent = "";
+
+    items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = item.subject || "No Subject";
+
+        const name = document.createElement("p");
+        name.textContent = "Name: " + (item.name || "");
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + (item.email || "");
+
+        const msg = document.createElement("p");
+        msg.textContent = "Message: " + (item.message || "");
+
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = safeDate(item.created_at);
+
+        const status = document.createElement("span");
+        status.className = "badge";
+        status.textContent = item.is_read ? "Read" : "NEW MESSAGE";
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const reply = document.createElement("a");
+        reply.className = "success";
+        reply.style.padding = "10px";
+        reply.style.borderRadius = "5px";
+        reply.style.color = "white";
+        reply.style.textDecoration = "none";
+        reply.textContent = "Reply";
+        reply.href = "mailto:" + encodeURIComponent(item.email || "");
+
+        const read = document.createElement("button");
+        read.className = "primary";
+        read.textContent = item.is_read ? "Mark Unread" : "Mark Read";
+        read.onclick = () => updateRead(item.id,!item.is_read);
+
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "Delete";
+        del.onclick = () => deleteMessage(item.id);
+
+        actions.append(reply,read,del);
+        card.append(title,name,email,msg,date,status,actions);
+        list.append(card);
+    });
+}
+
+async function updateRead(id,value) {
+    const {error} = await db.from("messages").update({is_read:value}).eq("id",id);
+    if (error) return alert(error.message);
+    await logActivity(value ? "Contact Message Marked Read" : "Contact Message Marked Unread");
+    await loadMessages();
+    await loadActivity();
+    await loadNotifications();
+}
+
+async function deleteMessage(id) {
+    if (!confirm("Delete this message?")) return;
+    const {error} = await db.from("messages").delete().eq("id",id);
+    if (error) return alert(error.message);
+    await logActivity("Contact Message Deleted");
+    await loadMessages();
+    await loadActivity();
+    await loadNotifications();
+}
+
+$("searchInput").oninput = function() {
+    const term = this.value.toLowerCase().trim();
+    displayMessages(allMessages.filter(x =>
+        [x.name,x.email,x.subject,x.message].some(v => (v || "").toLowerCase().includes(term))
+    ));
+};
+
+function csvDownload(filename,headers,rows) {
+    const esc = v => '"' + String(v ?? "").replace(/"/g,'""') + '"';
+    const csv = "\uFEFF" + [headers,...rows].map(row => row.map(esc).join(",")).join("\r\n");
+    const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+$("downloadCSV").onclick = async function() {
+    if (!allMessages.length) return alert("No messages available.");
+    csvDownload("Suraj-Web-Messages.csv",
+        ["Name","Email","Subject","Message","Date","Read"],
+        allMessages.map(x => [x.name,x.email,x.subject,x.message,x.created_at,x.is_read ? "Read":"Unread"])
+    );
+    await logActivity("Messages CSV Downloaded");
+    await loadActivity();
+};
+
+async function loadVisitors() {
+    const {count,error} = await db.from("visitor_logs")
+        .select("*",{count:"exact",head:true});
+    $("totalVisitors").textContent = error ? "Error" : (count || 0);
+}
+
+async function loadAnalytics() {
+    const start = new Date();
+    start.setDate(start.getDate() - (analyticsDays - 1));
+    const startDate = start.getFullYear() + "-" +
+        String(start.getMonth()+1).padStart(2,"0") + "-" +
+        String(start.getDate()).padStart(2,"0");
+
+    const {data,error} = await db.from("visitor_logs")
+        .select("visited_on").gte("visited_on",startDate);
+
+    if (error) {
+        $("analyticsList").textContent = error.message;
+        return;
+    }
+
+    const counts = {};
+    for (let i=analyticsDays-1;i>=0;i--) {
+        const d = new Date();
+        d.setDate(d.getDate()-i);
+        const key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+        counts[key] = 0;
+    }
+
+    (data || []).forEach(x => {
+        if (counts[x.visited_on] !== undefined) counts[x.visited_on]++;
+    });
+
+    const max = Math.max(1,...Object.values(counts));
+    const list = $("analyticsList");
+    list.replaceChildren();
+
+    Object.entries(counts).forEach(([date,total]) => {
+        const row = document.createElement("div");
+        row.className = "analytics-row";
+        const label = document.createElement("div");
+        label.className = "analytics-label";
+        const left = document.createElement("span");
+        left.textContent = date;
+        const right = document.createElement("span");
+        right.textContent = total + " Visitors";
+        label.append(left,right);
+        const bg = document.createElement("div");
+        bg.className = "bar-bg";
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.width = (total/max*100)+"%";
+        bg.append(bar);
+        row.append(label,bg);
+        list.append(row);
+    });
+}
+
+$("sevenDays").onclick = () => {analyticsDays=7;loadAnalytics();};
+$("thirtyDays").onclick = () => {analyticsDays=30;loadAnalytics();};
+
+async function loadSettings() {
+    const {data,error} = await db.from("site_settings").select("*")
+        .eq("id",true).maybeSingle();
+
+    if (error) {
+        $("settingsMessage").textContent = error.message;
+        return;
+    }
+    if (data) {
+        $("siteTitle").value = data.site_title || "";
+        $("announcement").value = data.announcement || "";
+    }
+}
+
+$("saveSettings").onclick = async function() {
+    $("settingsMessage").textContent = "Saving...";
+    const {error} = await db.from("site_settings").update({
+        site_title:$("siteTitle").value.trim(),
+        announcement:$("announcement").value.trim(),
+        updated_at:new Date().toISOString()
+    }).eq("id",true);
+
+    if (error) {
+        $("settingsMessage").textContent = error.message;
+        return;
+    }
+    $("settingsMessage").textContent = "Settings saved successfully!";
+    await logActivity("Website Settings Updated");
+    await loadActivity();
+};
+
+async function loadDomain() {
+    const {data,error} = await db.from("domain_hosting").select("*")
+        .eq("id",true).maybeSingle();
+
+    if (error) {
+        $("domainMessage").textContent = error.message;
+        return;
+    }
+    if (!data) return;
+
+    $("domainName").value = data.domain_name || "";
+    $("registrar").value = data.registrar || "";
+    $("hostingProvider").value = data.hosting_provider || "";
+    $("domainExpiry").value = data.domain_expiry || "";
+    $("hostingExpiry").value = data.hosting_expiry || "";
+    $("websiteUrl").value = data.website_url || "";
+    $("domainNotes").value = data.notes || "";
+
+    updateLiveStatus();
+    displayExpiryAlerts(data);
+}
+
+function daysUntil(dateValue) {
+    if (!dateValue) return null;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const expiry = new Date(dateValue + "T00:00:00");
+    return Math.ceil((expiry-today)/86400000);
+}
+
+function displayExpiryAlerts(data) {
+    const list = $("expiryAlerts");
+    list.replaceChildren();
+
+    [
+        ["Domain",data.domain_expiry],
+        ["Hosting",data.hosting_expiry]
+    ].forEach(([name,date]) => {
+        if (!date) return;
+        const days = daysUntil(date);
+        const card = document.createElement("div");
+        card.className = "alert-expiry" + (days <= 7 ? " alert-danger" : "");
+        const title = document.createElement("strong");
+        title.textContent = name + " Expiry: " + date;
+        const detail = document.createElement("p");
+        detail.textContent = days < 0
+            ? "Expired " + Math.abs(days) + " days ago."
+            : days === 0
+                ? "Expires today!"
+                : "Expires in " + days + " days.";
+        card.append(title,detail);
+        list.append(card);
+    });
+
+    if (!list.children.length) list.textContent = "Expiry dates not added.";
+}
+
+$("saveDomain").onclick = async function() {
+    $("domainMessage").textContent = "Saving...";
+    const {error} = await db.from("domain_hosting").update({
+        domain_name:$("domainName").value.trim(),
+        registrar:$("registrar").value.trim(),
+        hosting_provider:$("hostingProvider").value.trim(),
+        domain_expiry:$("domainExpiry").value || null,
+        hosting_expiry:$("hostingExpiry").value || null,
+        website_url:$("websiteUrl").value.trim(),
+        notes:$("domainNotes").value.trim(),
+        updated_at:new Date().toISOString()
+    }).eq("id",true);
+
+    if (error) {
+        $("domainMessage").textContent = error.message;
+        return;
+    }
+    $("domainMessage").textContent = "Domain details saved!";
+    await loadDomain();
+    await logActivity("Domain & Hosting Updated");
+    await loadActivity();
+    await loadNotifications();
+};
+
+let websiteIsLive = localStorage.getItem("surajWebsiteLive") === "true";
+
+function updateLiveStatus() {
+    const url = $("websiteUrl").value.trim();
+    const status = $("liveWebsiteStatus");
+    if (!url) {
+        status.textContent = "Website URL not added.";
+        status.className = "";
+        return;
+    }
+    status.textContent = "Website: " + url + " | Manual Status: " + (websiteIsLive ? "LIVE":"NOT CONFIRMED");
+    status.className = websiteIsLive ? "status-live":"status-offline";
+}
+
+$("openWebsite").onclick = function() {
+    try {
+        const url = new URL($("websiteUrl").value.trim());
+        if (!["http:","https:"].includes(url.protocol)) throw new Error();
+        window.open(url.href,"_blank","noopener,noreferrer");
+    } catch {
+        alert("Please enter a valid website URL first.");
+    }
+};
+
+$("markLive").onclick = async function() {
+    websiteIsLive = true;
+    localStorage.setItem("surajWebsiteLive","true");
+    updateLiveStatus();
+    await logActivity("Website Manually Marked LIVE");
+    await loadActivity();
+};
+
+$("markOffline").onclick = async function() {
+    websiteIsLive = false;
+    localStorage.setItem("surajWebsiteLive","false");
+    updateLiveStatus();
+    await logActivity("Website Manually Marked OFFLINE");
+    await loadActivity();
+};
+
+function resetProjectForm() {
+    ["editProjectId","clientName","projectName","projectPrice","projectDeadline","clientEmail","clientPhone"].forEach(id => $(id).value = "");
+    $("projectStatus").value = "Pending";
+    $("paymentStatus").value = "Unpaid";
+    $("amountPaid").value = "0";
+    $("progress").value = "0";
+    $("projectFormTitle").textContent = "Add New Project";
+    $("addProject").textContent = "Save Project";
+    $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").onclick = resetProjectForm;
+
+async function loadProjects() {
+    $("projectsList").textContent = "Loading projects...";
+    const {data,error} = await db.from("client_projects").select("*")
+        .order("created_at",{ascending:false});
+
+    if (error) {
+        $("projectsList").textContent = "Project Error: " + error.message;
+        return;
+    }
+
+    allProjects = data || [];
+    $("totalProjects").textContent = allProjects.length;
+    $("pendingProjects").textContent = allProjects.filter(x => x.status !== "Completed").length;
+
+    const revenue = allProjects.reduce((sum,x) => sum + Number(x.price || 0),0);
+    const received = allProjects.reduce((sum,x) => sum + Number(x.amount_paid || 0),0);
+
+    $("totalRevenue").textContent = money(revenue);
+    $("receivedPayments").textContent = money(received);
+    displayProjects();
+}
+
+function displayProjects() {
+    const list = $("projectsList");
+    list.replaceChildren();
+
+    const term = $("projectSearch").value.toLowerCase().trim();
+    const items = allProjects.filter(x =>
+        [x.client_name,x.project_name,x.client_email,x.status,x.payment_status]
+        .some(v => (v || "").toLowerCase().includes(term))
+    );
+
+    if (!items.length) {
+        list.textContent = "No projects found.";
+        return;
+    }
+
+    items.forEach(project => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = project.project_name;
+
+        const details = document.createElement("p");
+        details.textContent = "Client: " + project.client_name;
+
+        const price = document.createElement("p");
+        price.textContent = "Project Price: " + money(project.price);
+
+        const paid = document.createElement("p");
+        paid.textContent = "Received: " + money(project.amount_paid);
+
+        const due = document.createElement("p");
+        due.textContent = "Remaining: " + money(Math.max(0,Number(project.price || 0)-Number(project.amount_paid || 0)));
+
+        const email = document.createElement("p");
+        email.textContent = "Email: " + (project.client_email || "Not added");
+
+        const phone = document.createElement("p");
+        phone.textContent = "Phone: " + (project.client_phone || "Not added");
+
+        const deadline = document.createElement("p");
+        deadline.textContent = "Deadline: " + safeDate(project.deadline);
+
+        const status = document.createElement("p");
+        status.textContent = "Project Status: " + project.status;
+
+        const payment = document.createElement("p");
+        payment.textContent = "Payment Status: " + (project.payment_status || "Unpaid");
+
+        const progressText = document.createElement("p");
+        progressText.textContent = "Progress: " + (project.progress || 0) + "%";
+
+        const progressBg = document.createElement("div");
+        progressBg.className = "bar-bg";
+        const progressBar = document.createElement("div");
+        progressBar.className = "bar";
+        progressBar.style.width = Math.min(100,Math.max(0,Number(project.progress || 0))) + "%";
+        progressBg.append(progressBar);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const edit = document.createElement("button");
+        edit.className = "primary";
+        edit.textContent = "Edit Project";
+        edit.onclick = () => editProject(project);
+
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "Delete";
+        del.onclick = () => deleteProject(project);
+
+        actions.append(edit,del);
+        card.append(title,details,price,paid,due,email,phone,deadline,status,payment,progressText,progressBg,actions);
+        list.append(card);
+    });
+}
+
+$("projectSearch").oninput = displayProjects;
+
+function editProject(p) {
+    $("editProjectId").value = p.id;
+    $("clientName").value = p.client_name || "";
+    $("projectName").value = p.project_name || "";
+    $("projectPrice").value = p.price || 0;
+    $("projectDeadline").value = p.deadline || "";
+    $("clientEmail").value = p.client_email || "";
+    $("clientPhone").value = p.client_phone || "";
+    $("projectStatus").value = p.status || "Pending";
+    $("paymentStatus").value = p.payment_status || "Unpaid";
+    $("amountPaid").value = p.amount_paid || 0;
+    $("progress").value = p.progress || 0;
+    $("projectFormTitle").textContent = "Edit Project";
+    $("addProject").textContent = "Update Project";
+    $("cancelEdit").classList.remove("hidden");
+    $("projects").scrollIntoView({behavior:"smooth"});
+}
+
+$("addProject").onclick = async function() {
+    const id = $("editProjectId").value;
+    const client = $("clientName").value.trim();
+    const name = $("projectName").value.trim();
+    const price = Number($("projectPrice").value || 0);
+    const paid = Number($("amountPaid").value || 0);
+    const progress = Number($("progress").value || 0);
+
+    if (!client || !name) {
+        $("projectMessage").textContent = "Client Name और Project Name जरूरी हैं।";
+        return;
+    }
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(paid) || paid < 0 || paid > price) {
+        $("projectMessage").textContent = "Price और Received Amount सही भरें। Received Amount Price से ज्यादा नहीं हो सकता।";
+        return;
+    }
+    if (!Number.isInteger(progress) || progress < 0 || progress > 100) {
+        $("projectMessage").textContent = "Progress 0 से 100 के बीच होना चाहिए।";
+        return;
+    }
+
+    const payload = {
+        client_name:client,
+        project_name:name,
+        price,
+        deadline:$("projectDeadline").value || null,
+        client_email:$("clientEmail").value.trim(),
+        client_phone:$("clientPhone").value.trim(),
+        status:$("projectStatus").value,
+        payment_status:$("paymentStatus").value,
+        amount_paid:paid,
+        progress,
+        updated_at:new Date().toISOString()
+    };
+
+    $("projectMessage").textContent = "Saving project...";
+
+    const result = id
+        ? await db.from("client_projects").update(payload).eq("id",id)
+        : await db.from("client_projects").insert(payload);
+
+    if (result.error) {
+        $("projectMessage").textContent = "Project Error: " + result.error.message;
+        return;
+    }
+
+    $("projectMessage").textContent = id ? "Project updated successfully!" : "Project added successfully!";
+    await logActivity(id ? "Client Project Updated: " + name : "New Client Project Added: " + name);
+    resetProjectForm();
+    await loadProjects();
+    await loadActivity();
+    await loadNotifications();
+};
+
+async function deleteProject(project) {
+    if (!confirm("Delete project: " + project.project_name + "?")) return;
+    const {error} = await db.from("client_projects").delete().eq("id",project.id);
+    if (error) return alert(error.message);
+    await logActivity("Client Project Deleted: " + project.project_name);
+    await loadProjects();
+    await loadActivity();
+    await loadNotifications();
+}
+
+$("downloadProjects").onclick = function() {
+    if (!allProjects.length) return alert("No projects available.");
+    csvDownload("Suraj-Web-Projects.csv",
+        ["Client","Project","Price","Received","Payment Status","Progress","Status","Deadline","Email","Phone"],
+        allProjects.map(x => [x.client_name,x.project_name,x.price,x.amount_paid,x.payment_status,x.progress,x.status,x.deadline,x.client_email,x.client_phone])
+    );
+};
+
+async function loadNotifications() {
+    const list = $("notificationsList");
+    list.replaceChildren();
+
+    const newMessages = allMessages.filter(x => !x.is_read);
+    const newProjects = allProjects.filter(x => {
+        if (!x.created_at) return false;
+        return Date.now() - new Date(x.created_at).getTime() < 86400000;
+    });
+
+    const alerts = [];
+
+    newMessages.forEach(x => alerts.push({
+        title:"New Contact Message",
+        detail:(x.name || "Visitor") + " — " + (x.subject || "No subject")
+    }));
+
+    newProjects.forEach(x => alerts.push({
+        title:"New Client Project",
+        detail:(x.client_name || "") + " — " + (x.project_name || "")
+    }));
+
+    const {data:domain} = await db.from("domain_hosting").select("*").eq("id",true).maybeSingle();
+
+    if (domain) {
+        [["Domain",domain.domain_expiry],["Hosting",domain.hosting_expiry]].forEach(([name,date]) => {
+            const days = daysUntil(date);
+            if (days !== null && days <= 30) {
+                alerts.push({
+                    title:name + " Expiry Alert",
+                    detail:days < 0 ? "Expired " + Math.abs(days) + " days ago." :
+                        days === 0 ? "Expires today." : "Expires in " + days + " days."
+                });
+            }
+        });
+    }
+
+    $("notificationCount").textContent = alerts.length + " Notifications";
+
+    if (!alerts.length) {
+        list.textContent = "No new notifications.";
+    } else {
+        alerts.forEach(x => {
+            const card = document.createElement("div");
+            card.className = "notification";
+            const title = document.createElement("strong");
+            title.textContent = x.title;
+            const detail = document.createElement("p");
+            detail.textContent = x.detail;
+            card.append(title,detail);
+            list.append(card);
+        });
+    }
+
+    const signature = alerts.map(x => x.title + x.detail).join("|");
+    if (notificationSignature && signature !== notificationSignature && alerts.length) {
+        document.title = "🔔 New Alert - Suraj Web";
+    }
+    notificationSignature = signature;
+}
+
+$("refreshNotifications").onclick = async function() {
+    await loadMessages();
+    await loadProjects();
+    await loadNotifications();
+};
+
+async function exportBackup() {
+    const [projects,settings,domain] = await Promise.all([
+        db.from("client_projects").select("*"),
+        db.from("site_settings").select("*").eq("id",true).maybeSingle(),
+        db.from("domain_hosting").select("*").eq("id",true).maybeSingle()
+    ]);
+
+    if (projects.error || settings.error || domain.error) {
+        $("backupMessage").textContent = "Backup Error. Please check permissions.";
+        return;
+    }
+
+    const backup = {
+        app:"Suraj Web Dashboard",
+        exported_at:new Date().toISOString(),
+        projects:projects.data || [],
+        settings:settings.data || null,
+        domain:domain.data || null
+    };
+
+    const blob = new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Suraj-Web-Backup.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    $("backupMessage").textContent = "Backup downloaded.";
+    await logActivity("Dashboard Backup Downloaded");
+    await loadActivity();
+}
+
+$("exportBackup").onclick = exportBackup;
+
+$("restoreBackup").onclick = async function() {
+    const file = $("backupFile").files[0];
+    if (!file) {
+        $("backupMessage").textContent = "पहले JSON backup file चुनें।";
+        return;
+    }
+    if (!confirm("Restore करने से मौजूदा matching project records update हो सकते हैं। Continue?")) return;
+
+    try {
+        const backup = JSON.parse(await file.text());
+        if (backup.app !== "Suraj Web Dashboard") throw new Error("Invalid backup file.");
+
+        if (Array.isArray(backup.projects) && backup.projects.length) {
+            const cleanProjects = backup.projects.map(p => {
+                const {id,created_at,...rest} = p;
+                return rest;
+            });
+            const {error} = await db.from("client_projects").insert(cleanProjects);
+            if (error) throw error;
+        }
+
+        if (backup.settings) {
+            const {id,...settings} = backup.settings;
+            const {error} = await db.from("site_settings").update(settings).eq("id",true);
+            if (error) throw error;
+        }
+
+        if (backup.domain) {
+            const {id,...domain} = backup.domain;
+            const {error} = await db.from("domain_hosting").update(domain).eq("id",true);
+            if (error) throw error;
+        }
+
+        $("backupMessage").textContent = "Restore completed. Projects were imported as new records.";
+        await logActivity("Dashboard Backup Restored");
+        await Promise.all([loadProjects(),loadSettings(),loadDomain(),loadActivity()]);
+    } catch (error) {
+        $("backupMessage").textContent = "Restore Error: " + (error.message || error);
+    }
+};
+
+$("changePassword").onclick = async function() {
+    const password = $("newPassword").value;
+    if (password.length < 8) {
+        $("profileMessage").textContent = "Password कम से कम 8 characters का होना चाहिए।";
+        return;
+    }
+
+    const {error} = await db.auth.updateUser({password});
+    if (error) {
+        $("profileMessage").textContent = "Password Error: " + error.message;
+        return;
+    }
+
+    $("newPassword").value = "";
+    $("profileMessage").textContent = "Password updated successfully.";
+    await logActivity("Admin Password Updated");
+    await loadActivity();
+};
+
+$("themeButton").onclick = function() {
+    document.body.classList.toggle("light");
+    const light = document.body.classList.contains("light");
+    localStorage.setItem("surajDashboardTheme",light ? "light":"dark");
+    $("themeButton").textContent = light ? "☀️ Theme":"🌙 Theme";
+};
+
+if (localStorage.getItem("surajDashboardTheme") === "light") {
+    document.body.classList.add("light");
+    $("themeButton").textContent = "☀️ Theme";
+}
+
+document.querySelectorAll(".sidebar a").forEach(link => {
+    link.addEventListener("click",function() {
+        document.querySelectorAll(".sidebar a").forEach(x => x.classList.remove("active"));
+        this.classList.add("active");
+    });
+});
+
+$("logoutButton").onclick = async function() {
+    $("logoutButton").disabled = true;
+    await logActivity("Admin Logout");
+    sessionStorage.removeItem("suraj_dashboard_session");
+    await db.auth.signOut();
+    location.href = "admin.html";
+};
+
+if (await checkAdmin()) {
+
+    if (!sessionStorage.getItem("suraj_dashboard_session")) {
+        await logActivity("Admin Login / Dashboard Session Started");
+        sessionStorage.setItem("suraj_dashboard_session","active");
+    }
+
+    await Promise.all([
+        loadMessages(),
+        loadVisitors(),
+        loadAnalytics(),
+        loadSettings(),
+        loadDomain(),
+        loadProjects(),
+        loadActivity()
+    ]);
+
+    await loadNotifications();
+
+    $("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-IN");
+
+    // Dashboard खुला रहने पर हर 60 सेकंड में नई जानकारी जाँचें।
+    setInterval(async function() {
+        await Promise.all([loadMessages(),loadProjects()]);
+        await loadNotifications();
+        $("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-IN");
+    },60000);
+}
+
+});
+</script>
+</body>
+</html>

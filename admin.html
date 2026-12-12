@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suraj Web Admin Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #071426;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-box {
+    width: 90%;
+    max-width: 400px;
+    padding: 35px;
+    background: #10243d;
+    border: 1px solid #29425f;
+    border-radius: 12px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+h1 span {
+    color: #00d4ff;
+}
+
+p {
+    text-align: center;
+    color: #aebed0;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #29425f;
+    background: #071426;
+    color: white;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #00c8f0;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#message {
+    margin-top: 15px;
+    color: #ffca58;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>Suraj <span>Web</span></h1>
+    <p>Admin Login Panel</p>
+
+    <form id="loginForm">
+        <input
+            type="email"
+            id="email"
+            placeholder="Admin Email"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+        >
+
+        <button type="submit" id="loginButton">
+            Login
+        </button>
+    </form>
+
+    <div id="message"></div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://nskywauktmzcbrvdomun.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_62d2G69dvv0g_q3_oEF0Ow_GD5LPYnQ";
+
+const ADMIN_UID = "9f6bbfe8-2951-4344-b4b0-b590709e166c";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+async function checkExistingLogin() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (!error && data.session) {
+        if (data.session.user.id === ADMIN_UID) {
+            window.location.href = "dashboard.html";
+        } else {
+            await supabaseClient.auth.signOut();
+        }
+    }
+}
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    message.textContent = "Please wait...";
+    loginButton.disabled = true;
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = "Login Error: " + error.message;
+        loginButton.disabled = false;
+        return;
+    }
+
+    if (data.user.id !== ADMIN_UID) {
+        await supabaseClient.auth.signOut();
+        message.textContent = "You are not authorized as Admin.";
+        loginButton.disabled = false;
+        return;
+    }
+
+    window.location.href = "dashboard.html";
+});
+
+checkExistingLogin();
+</script>
+
+</body>
+</html>
