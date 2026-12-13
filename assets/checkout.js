@@ -14,8 +14,9 @@
     var CFG = SW.cfg;
     var slug = form.getAttribute("data-slug");
     var packageName = form.getAttribute("data-name");
-    var usd = Number(form.getAttribute("data-price-usd"));
-    var inr = form.getAttribute("data-price-inr") ? Number(form.getAttribute("data-price-inr")) : null;
+    // Read at use time: live prices from the database may replace the built-in ones after load.
+    function usdPrice() { return Number(form.getAttribute("data-price-usd")); }
+    function inrPrice() { return form.getAttribute("data-price-inr") ? Number(form.getAttribute("data-price-inr")) : null; }
 
     var el = {
         name: document.getElementById("coName"),
@@ -61,6 +62,7 @@
     function refresh() {
         if (locked) return;
         var m = mode();
+        var inr = inrPrice();
         var inrText = inr != null ? SW.fmt(inr, "INR") : null;
         el.note.textContent = "";
         el.go.disabled = false;
@@ -83,7 +85,7 @@
             el.go.textContent = "Request this package";
         } else {
             var ready = configLoaded && serverConfig && serverConfig.paypal_enabled;
-            el.note.textContent = "You will be charged " + SW.fmt(usd, "USD") + " in US dollars through PayPal. " +
+            el.note.textContent = "You will be charged " + SW.fmt(usdPrice(), "USD") + " in US dollars through PayPal. " +
                 "Your card issuer or PayPal may convert it to your local currency.";
             if (!ready) {
                 el.go.disabled = true;
@@ -281,6 +283,7 @@
         R.setCountry(el.country.value);
         refresh();
     });
+    document.addEventListener("sw:prices", refresh);
     document.addEventListener("sw:region", function () {
         if (locked) return;
         if (el.country.value !== R.country) el.country.value = R.country;

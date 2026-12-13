@@ -251,6 +251,9 @@ hr {border:1px solid var(--border);margin:22px 0}
     <a href="#projects">📁 Client Projects</a>
     <a href="#messages">✉️ Messages</a>
     <a href="#activity">📋 Activity History</a>
+    <a href="#packages">💲 Packages & Prices</a>
+    <a href="#orders">🛒 Orders</a>
+    <a href="#newsletter">📰 Newsletter</a>
     <a href="#backup">💾 Backup</a>
     <a href="#profile">🔐 Admin Profile</a>
 </nav>
@@ -440,6 +443,35 @@ hr {border:1px solid var(--border);margin:22px 0}
     <button class="primary" id="refreshActivity">Refresh Activity</button>
     <p id="activityMessage" class="message-line"></p>
     <div id="activityList">Loading activity...</div>
+</section>
+
+<!-- PACKAGES & PRICES -->
+<section class="box" id="packages">
+    <h2>💲 Packages & Prices</h2>
+    <p class="note">यहाँ बदला हुआ price website पर अगली बार page खुलने पर दिखता है, और checkout में भी यही price चार्ज होता है। India के customers को INR price दिखती है, बाकी को USD। INR खाली छोड़ने पर INR price live exchange rate से बदलकर (≈) दिखती है।</p>
+    <div id="packagesList">Loading packages...</div>
+    <button class="primary" id="refreshPackages">Refresh Packages</button>
+</section>
+
+<!-- ORDERS -->
+<section class="box" id="orders">
+    <h2>🛒 Orders</h2>
+    <p class="note">PayPal के orders अपने आप "paid" होते हैं जब PayPal पैसा confirm करे। India के orders UPI / bank transfer से आते हैं: पैसा मिलने के बाद ही "Mark as paid" दबाएँ।</p>
+    <div id="ordersCount" class="badge">0 Orders</div>
+    <div id="ordersList">Loading orders...</div>
+    <button class="primary" id="refreshOrders">Refresh Orders</button>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="box" id="newsletter">
+    <h2>📰 Newsletter Subscribers</h2>
+    <p class="note">सिर्फ वही लोग जिन्होंने consent दिया है। हर email में unsubscribe link ज़रूर डालें (CSV में हर subscriber का link है)।</p>
+    <div id="subscribersCount" class="badge">0 Subscribers</div>
+    <div id="subscribersList">Loading subscribers...</div>
+    <div class="actions">
+        <button class="primary" id="refreshSubscribers">Refresh</button>
+        <button class="success" id="downloadSubscribers">Download CSV</button>
+    </div>
 </section>
 
 <!-- BACKUP -->
@@ -635,7 +667,16 @@ function displayMessages(items) {
         del.onclick = () => deleteMessage(item.id);
 
         actions.append(reply,read,del);
-        card.append(title,name,email,msg,date,status,actions);
+        const extra = document.createElement("p");
+        extra.textContent = [
+            item.country_code ? "Country: " + item.country_code : "",
+            item.phone ? "Phone: " + item.phone : "",
+            item.package_slug ? "Package: " + item.package_slug : ""
+        ].filter(Boolean).join("  |  ");
+
+        card.append(title,name,email);
+        if (extra.textContent) card.append(extra);
+        card.append(msg,date,status,actions);
         list.append(card);
     });
 }
@@ -1322,6 +1363,250 @@ if (await checkAdmin()) {
         $("lastUpdated").textContent = "Last refreshed: " + new Date().toLocaleString("en-IN");
     },60000);
 }
+
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+"use strict";
+
+const API = "https://nskywauktmzcbrvdomun.supabase.co/rest/v1/";
+const KEY = "sb_publishable_62d2G69dvv0g_q3_oEF0Ow_GD5LPYnQ";
+const ADMIN_UID = "9f6bbfe8-2951-4344-b4b0-b590709e166c";
+const STORE = "sb-nskywauktmzcbrvdomun-auth-token";
+const $ = id => document.getElementById(id);
+
+function session() {
+    try {
+        const s = JSON.parse(localStorage.getItem(STORE) || "null");
+        return s && s.access_token && s.user && s.user.id === ADMIN_UID ? s : null;
+    } catch (e) { return null; }
+}
+
+async function api(path, opts) {
+    opts = opts || {};
+    const s = session();
+    if (!s) throw new Error("Session खत्म हो गया है, page refresh करके दोबारा login करें।");
+    const res = await fetch(API + path, {
+        method: opts.method || "GET",
+        headers: {
+            apikey: KEY,
+            Authorization: "Bearer " + s.access_token,
+            "Content-Type": "application/json",
+            Prefer: opts.prefer || "return=representation"
+        },
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if (!res.ok) {
+        let m = "";
+        try { m = (await res.json()).message; } catch (e) { /* ignore */ }
+        throw new Error(m || "Request failed (" + res.status + ")");
+    }
+    return res.status === 204 ? null : res.json();
+}
+
+function logActivity(text) {
+    api("admin_activity", { method: "POST", body: { activity: text }, prefer: "return=minimal" }).catch(function () {});
+}
+
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+}
+
+function field(labelText, input) {
+    const wrap = el("div");
+    wrap.append(el("label", "", labelText), input);
+    return wrap;
+}
+
+function fmtMoney(amount, currency) {
+    return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", { style: "currency", currency: currency }).format(Number(amount));
+}
+
+/* ───────── packages ───────── */
+
+async function loadPackages() {
+    const list = $("packagesList");
+    try {
+        const rows = await api("packages?select=*&order=sort_order");
+        list.textContent = "";
+        if (!rows.length) { list.textContent = "No packages yet."; return; }
+        rows.forEach(function (p) { list.append(packageCard(p)); });
+    } catch (e) {
+        list.textContent = "Packages load नहीं हुए: " + e.message;
+    }
+}
+
+function packageCard(p) {
+    const card = el("div", "card");
+    card.setAttribute("data-package-id", p.id);
+    card.append(el("h3", "", p.name + "  (" + p.slug + ")"));
+
+    const name = el("input"); name.value = p.name; name.maxLength = 100;
+    const tagline = el("input"); tagline.value = p.tagline || ""; tagline.maxLength = 200;
+    const usd = el("input"); usd.type = "number"; usd.min = "0.01"; usd.step = "0.01"; usd.value = p.price_usd;
+    const inr = el("input"); inr.type = "number"; inr.min = "1"; inr.step = "1";
+    inr.value = p.price_inr == null ? "" : p.price_inr; inr.placeholder = "खाली = live rate से ≈";
+    const active = el("input"); active.type = "checkbox"; active.checked = !!p.is_active;
+    active.style.width = "auto";
+
+    const grid = el("div", "form-grid");
+    grid.append(field("Name", name), field("Tagline", tagline), field("Price USD ($) — बाहर के देशों के लिए", usd), field("Price INR (₹) — India के लिए", inr));
+
+    const activeLabel = el("label");
+    activeLabel.append(active, document.createTextNode(" Website पर दिखाएँ और बेचें"));
+
+    const msg = el("p", "message-line");
+    const save = el("button", "primary", "Save");
+    save.onclick = async function () {
+        const usdV = Number(usd.value);
+        const inrV = inr.value.trim() === "" ? null : Number(inr.value);
+        if (!name.value.trim() || name.value.trim().length > 100) { msg.textContent = "Name 1 से 100 अक्षर का होना चाहिए।"; return; }
+        if (!(usdV > 0)) { msg.textContent = "USD price 0 से ज्यादा होनी चाहिए।"; return; }
+        if (inrV !== null && !(inrV > 0)) { msg.textContent = "INR price 0 से ज्यादा होनी चाहिए, या खाली छोड़ें।"; return; }
+        save.disabled = true;
+        msg.textContent = "Saving...";
+        try {
+            const out = await api("packages?id=eq." + encodeURIComponent(p.id), {
+                method: "PATCH",
+                body: { name: name.value.trim(), tagline: tagline.value.trim(), price_usd: usdV, price_inr: inrV, is_active: active.checked }
+            });
+            if (!out || out.length !== 1) throw new Error("Save नहीं हुआ। Admin account से login है या नहीं जाँचें।");
+            msg.textContent = "Saved. Website पर नया price अगली बार page खुलने पर दिखेगा।";
+            logActivity("Package updated: " + p.slug);
+        } catch (e) {
+            msg.textContent = "Error: " + e.message;
+        } finally {
+            save.disabled = false;
+        }
+    };
+
+    card.append(grid, activeLabel, el("div", "actions"), msg);
+    card.querySelector(".actions").append(save);
+    return card;
+}
+
+/* ───────── orders ───────── */
+
+async function loadOrders() {
+    const list = $("ordersList");
+    try {
+        const rows = await api("orders?select=*&order=created_at.desc&limit=100");
+        $("ordersCount").textContent = rows.length + " Orders";
+        list.textContent = "";
+        if (!rows.length) { list.textContent = "अभी कोई order नहीं है।"; return; }
+        rows.forEach(function (o) { list.append(orderCard(o)); });
+    } catch (e) {
+        list.textContent = "Orders load नहीं हुए: " + e.message;
+    }
+}
+
+function orderCard(o) {
+    const card = el("div", "card");
+    card.setAttribute("data-order-id", o.id);
+    card.append(el("h3", "", o.package_name + " — " + fmtMoney(o.amount, o.currency)));
+    card.append(el("p", "", "Reference: " + o.id.slice(0, 8).toUpperCase()));
+    card.append(el("p", "", "Customer: " + o.customer_name + " (" + o.customer_email + ")"));
+    card.append(el("p", "", "Country: " + o.country_code + "  |  Payment: " + (o.payment_method === "paypal" ? "PayPal" : "UPI / bank transfer")));
+    card.append(el("p", "muted", new Date(o.created_at).toLocaleString("en-IN") + (o.paid_at ? "  |  Paid: " + new Date(o.paid_at).toLocaleString("en-IN") : "")));
+    if (o.notes) card.append(el("p", "muted", o.notes));
+    card.append(el("span", "badge", o.status.toUpperCase()));
+
+    if (o.status === "pending") {
+        const msg = el("p", "message-line");
+        const actions = el("div", "actions");
+
+        if (o.payment_method === "manual") {
+            const paid = el("button", "success", "Mark as paid (पैसा मिल गया)");
+            paid.onclick = async function () {
+                if (!confirm("क्या " + fmtMoney(o.amount, o.currency) + " आपके account में आ चुके हैं?")) return;
+                await change(o, { status: "paid", paid_at: new Date().toISOString() }, "payment_method=eq.manual&", msg, "Order marked paid: ");
+            };
+            actions.append(paid);
+        }
+        const cancel = el("button", "danger", "Cancel order");
+        cancel.onclick = async function () {
+            if (!confirm("इस order को cancel करें?")) return;
+            await change(o, { status: "cancelled" }, "", msg, "Order cancelled: ");
+        };
+        actions.append(cancel);
+        card.append(actions, msg);
+    }
+    return card;
+}
+
+async function change(order, body, extraFilter, msg, logPrefix) {
+    msg.textContent = "Saving...";
+    try {
+        // Only a still-pending order can be changed.
+        const out = await api("orders?" + extraFilter + "id=eq." + encodeURIComponent(order.id) + "&status=eq.pending", { method: "PATCH", body: body });
+        if (!out || out.length !== 1) throw new Error("Order पहले ही बदल चुका है। Refresh करें।");
+        logActivity(logPrefix + order.id.slice(0, 8).toUpperCase());
+        await loadOrders();
+    } catch (e) {
+        msg.textContent = "Error: " + e.message;
+    }
+}
+
+/* ───────── newsletter ───────── */
+
+let subscribers = [];
+
+async function loadSubscribers() {
+    const list = $("subscribersList");
+    try {
+        subscribers = await api("newsletter_subscribers?select=*&order=consented_at.desc&limit=1000");
+        const active = subscribers.filter(function (x) { return !x.unsubscribed_at; });
+        $("subscribersCount").textContent = active.length + " Subscribers";
+        list.textContent = "";
+        if (!subscribers.length) { list.textContent = "अभी कोई subscriber नहीं है।"; return; }
+        subscribers.slice(0, 20).forEach(function (x) {
+            list.append(el("p", "", x.email + "  |  " + (x.country_code || "—") + "  |  " + new Date(x.consented_at).toLocaleDateString("en-IN") + (x.unsubscribed_at ? "  |  unsubscribed" : "")));
+        });
+        if (subscribers.length > 20) list.append(el("p", "muted", "सिर्फ पहले 20 दिखाए गए हैं। पूरी list के लिए CSV download करें।"));
+    } catch (e) {
+        list.textContent = "Subscribers load नहीं हुए: " + e.message;
+    }
+}
+
+function csvCell(v) {
+    let t = v == null ? "" : String(v);
+    if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // stop spreadsheet formula injection
+    return '"' + t.replace(/"/g, '""') + '"';
+}
+
+function downloadSubscribers() {
+    const base = new URL("unsubscribe.html", location.href).href;
+    const rows = [["email", "country", "consented_at", "source", "unsubscribed", "unsubscribe_link"]].concat(
+        subscribers.map(function (x) {
+            return [x.email, x.country_code || "", x.consented_at, x.source, x.unsubscribed_at ? "yes" : "no", base + "?token=" + x.unsubscribe_token];
+        })
+    );
+    const csv = rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "newsletter-subscribers.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    logActivity("Newsletter subscribers CSV downloaded");
+}
+
+$("refreshPackages").onclick = loadPackages;
+$("refreshOrders").onclick = loadOrders;
+$("refreshSubscribers").onclick = loadSubscribers;
+$("downloadSubscribers").onclick = downloadSubscribers;
+
+// Wait briefly so the existing script can refresh an expired login before these requests run.
+setTimeout(function () {
+    if (!session()) return; // the existing script sends a logged-out visitor to admin.html
+    loadPackages();
+    loadOrders();
+    loadSubscribers();
+}, 800);
 
 });
 </script>

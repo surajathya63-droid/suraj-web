@@ -22,8 +22,8 @@ amount, currency and order id match.
 ## Before you go live (things only you can do)
 
 1. **Set your real prices.** Seeded prices (Starter $149 / ₹7,999, Business $349 / ₹17,999, Store $799 / ₹39,999)
-   are placeholders. Edit the `packages` table in Supabase, then run
-   `node tools/build.mjs --from-supabase`, commit and push.
+   are starting values. Change them in the admin dashboard under **Packages & Prices**. The site reads live prices
+   from the database on every page load, and checkout charges from the same table, so they always agree.
 2. **PayPal.** Create a REST app at developer.paypal.com. Start with the Sandbox. In Supabase, open
    Edge Functions > Secrets and add `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` and `PAYPAL_ENV` (`sandbox`, later `live`).
    Until these exist, the site honestly shows "Online payment is not open yet". Test with a sandbox buyer
@@ -42,10 +42,10 @@ amount, currency and order id match.
 
 ## Not included yet
 
-* No emails are sent. You will not be notified of orders or newsletter signups automatically: check the
-  `orders` and `newsletter_subscribers` tables in Supabase (or ask for an admin tab). The newsletter form only
-  stores consented addresses. You need an email tool to send, and each email must link to
-  `unsubscribe.html?token=<unsubscribe_token>`.
+* No emails are sent. You are not notified of new orders or newsletter signups automatically: open the dashboard
+  sections **Orders** and **Newsletter**. The newsletter form only stores consented addresses. To send, use an email
+  tool with the CSV from the dashboard; every email must link to `unsubscribe.html?token=<unsubscribe_token>`
+  (the CSV has each link).
 * No PayPal webhook. If a customer closes the browser right after paying, the order stays `pending`; check PayPal.
 * Newsletter uses single opt-in with a recorded consent. Some countries expect double opt-in.
 * Only English. `lang="en"` and hreflang are set. Pages are single-URL, with prices chosen in the browser.
@@ -66,6 +66,7 @@ bash tests/smoke.sh
 
 ## Changing the packages later
 
-Edit rows in the `packages` table (name, tagline, features, `price_usd`, `price_inr`, `is_active`), then
-`node tools/build.mjs --from-supabase` and push. Set `price_inr` to empty to have INR shown as a converted amount
-(marked with ≈) from the live rate.
+Name, tagline, prices and visibility are editable in the dashboard (**Packages & Prices**). Leave INR empty to show
+INR as a converted amount (marked with ≈) from the live rate. Features and descriptions live in the `packages` table
+(Supabase table editor). Page text, search-engine snippets and structured data are built from `data/packages.json`,
+so after changing text (not prices) run `node tools/build.mjs --from-supabase`, commit and push.

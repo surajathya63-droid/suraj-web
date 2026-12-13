@@ -261,7 +261,7 @@ function productPage(p) {
     <div class="wrap">
         <nav class="crumbs" aria-label="Breadcrumb"><a href="${root}index.html">Home</a> / <a href="${root}packages/">Packages</a> / <span aria-current="page">${esc(p.name)}</span></nav>
         <div class="product">
-            <article>
+            <article data-slug="${p.slug}">
                 <h1>${esc(p.name)}</h1>
                 <p class="desc">${esc(p.tagline)}</p>
                 <p class="product-price"><span data-usd="${money2(p.price_usd)}"${inrAttr}>${usdText(p.price_usd)}</span></p>

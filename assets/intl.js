@@ -72,6 +72,38 @@
 
     var rate = null; // { value, date, source, stale }
 
+    /* Prices in the page HTML are a built-in fallback. The live prices in the `packages` table win, so a
+       price changed in Supabase shows on the site without a rebuild (the server charges from that table). */
+    function loadLivePrices() {
+        var holders = document.querySelectorAll("[data-slug]");
+        if (!CFG.SUPABASE_URL || !holders.length) return Promise.resolve();
+        return fetch(CFG.SUPABASE_URL + "/rest/v1/packages?select=slug,price_usd,price_inr&is_active=eq.true", {
+            headers: { apikey: CFG.SUPABASE_KEY, accept: "application/json" }
+        }).then(function (r) {
+            if (!r.ok) throw new Error("status " + r.status);
+            return r.json();
+        }).then(function (rows) {
+            var bySlug = {};
+            rows.forEach(function (row) { bySlug[row.slug] = row; });
+            holders.forEach(function (holder) {
+                var row = bySlug[holder.getAttribute("data-slug")];
+                if (!row) return;
+                var usd = Number(row.price_usd).toFixed(2);
+                var inr = row.price_inr == null ? null : Number(row.price_inr).toFixed(2);
+                holder.querySelectorAll("[data-usd]").forEach(function (el) {
+                    el.setAttribute("data-usd", usd);
+                    if (inr === null) el.removeAttribute("data-inr"); else el.setAttribute("data-inr", inr);
+                });
+                if (holder.hasAttribute("data-price-usd")) {
+                    holder.setAttribute("data-price-usd", usd);
+                    if (inr === null) holder.removeAttribute("data-price-inr"); else holder.setAttribute("data-price-inr", inr);
+                }
+            });
+        }).catch(function (e) {
+            console.warn("Live prices unavailable, showing built-in prices:", e.message);
+        });
+    }
+
     function renderPrices() {
         var cur = R.currency;
         var converted = false;
@@ -431,6 +463,11 @@
             rate = c && c.rate ? { value: c.rate.value, date: c.rate.date, source: c.rate.source, stale: !!c.rate.stale } : null;
             renderPrices();
             document.dispatchEvent(new CustomEvent("sw:config"));
+        });
+
+        loadLivePrices().then(function () {
+            renderPrices();
+            document.dispatchEvent(new CustomEvent("sw:prices"));
         });
     });
 })();

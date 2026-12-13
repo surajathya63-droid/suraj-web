@@ -48,7 +48,14 @@ def check(name, cond, detail=""):
 class Mock:
     """Per-test mock state and request log."""
 
-    def __init__(self, config=CONFIG_OK, ga_id="", newsletter_status=201, capture=None):
+    def __init__(self, config=CONFIG_OK, ga_id="", newsletter_status=201, capture=None, packages=None,
+                 admin_packages=None, orders=None, subs=None, messages=None, order_patch_empty=False):
+        self.admin_packages = admin_packages or []
+        self.orders = orders or []
+        self.subs = subs or []
+        self.messages = messages or []
+        self.order_patch_empty = order_patch_empty
+        self.packages = packages  # None -> the packages endpoint fails (built-in prices are used)
         self.config = config
         self.ga_id = ga_id
         self.newsletter_status = newsletter_status
@@ -59,6 +66,9 @@ class Mock:
 
     def posts(self, fragment):
         return [b for (m, u, b) in self.log if m == "POST" and fragment in u]
+
+    def patches(self, fragment):
+        return [(u, b) for (m, u, b) in self.log if m == "PATCH" and fragment in u]
 
     def hits(self, fragment):
         return [u for (_, u, _) in self.log if fragment in u]
@@ -123,8 +133,33 @@ def install(ctx, mock):
                 route.fulfill(status=204, headers=CORS)
             elif "/rpc/unsubscribe_newsletter" in url:
                 json_resp(route, 200, True)
+            elif "/rest/v1/admin_activity" in url:
+                if method == "POST":
+                    route.fulfill(status=201, headers=CORS)
+                else:
+                    json_resp(route, 200, [])
+            elif "/rest/v1/orders" in url:
+                if method == "PATCH":
+                    json_resp(route, 200, [] if mock.order_patch_empty else [{"id": "x", **json.loads(body)}])
+                else:
+                    json_resp(route, 200, mock.orders)
+            elif "/rest/v1/newsletter_subscribers" in url and method == "GET":
+                json_resp(route, 200, mock.subs)
+            elif "/rest/v1/packages" in url and (method == "PATCH" or "select=*" in url):
+                if method == "PATCH":
+                    json_resp(route, 200, [{"id": 1, **json.loads(body)}])
+                else:
+                    json_resp(route, 200, mock.admin_packages)
+            elif "/rest/v1/packages" in url:
+                if mock.packages is None:
+                    json_resp(route, 500, {"message": "mock failure"})
+                else:
+                    json_resp(route, 200, mock.packages)
             elif "/messages" in url:
-                route.fulfill(status=201, headers=CORS)
+                if method == "GET":
+                    json_resp(route, 200, mock.messages)
+                else:
+                    route.fulfill(status=201, headers=CORS)
             elif "/newsletter_subscribers" in url:
                 if mock.newsletter_status == 201:
                     route.fulfill(status=201, headers=CORS)
@@ -347,6 +382,29 @@ def run_all(browser):
     check("product: no page errors", not p.errors, p.errors)
     ctx.close()
 
+    # ───────── 5b. live prices from the database override built-in ones ─────────
+    live = [{"slug": "starter-website", "price_usd": 159, "price_inr": 8499},
+            {"slug": "business-website", "price_usd": 349, "price_inr": None}]
+    m = Mock(packages=live)
+    ctx, p = open_page(browser, m, "/index.html", US)
+    check("live prices: home cards use database USD price", texts(p, ".pkg .price")[:2] == ["$159", "$349"], texts(p, ".pkg .price"))
+    check("live prices: untouched package keeps built-in price", texts(p, ".pkg .price")[2] == "$799")
+    p.evaluate("window.SWR.setCurrency('INR')")
+    check("live prices: INR uses database INR price, or converts when none is set",
+          texts(p, ".pkg .price")[0] == "\u20b98,499" and texts(p, ".pkg .price")[1] == "\u2248 \u20b929,142", texts(p, ".pkg .price"))
+    ctx.close()
+    ctx, p = open_page(browser, Mock(packages=live), "/packages/starter-website/index.html", IN)
+    check("live prices: product page shows database INR price", p.inner_text(".product-price") == "\u20b98,499", p.inner_text(".product-price"))
+    check("live prices: checkout note uses database INR price", "\u20b98,499" in p.inner_text("#coChargeNote"), p.inner_text("#coChargeNote"))
+    ctx.close()
+    ctx, p = open_page(browser, Mock(packages=live), "/packages/starter-website/index.html", US)
+    check("live prices: checkout USD note uses database price", "$159" in p.inner_text("#coChargeNote"), p.inner_text("#coChargeNote"))
+    ctx.close()
+    ctx, p = open_page(browser, Mock(packages=None), "/packages/starter-website/index.html", US)
+    check("live prices: database failure falls back to built-in price without errors",
+          p.inner_text(".product-price") == "$149" and not p.errors, p.errors)
+    ctx.close()
+
     # ───────── 6. checkout: outside India with PayPal ─────────
     m = Mock()
     ctx, p = open_page(browser, m, "/packages/starter-website/index.html", US)
@@ -483,7 +541,85 @@ def run_all(browser):
           p.locator("#loginForm").count() == 1 and "noindex" in p.get_attribute("meta[name=robots]", "content") and not p.errors, p.errors)
     ctx.close()
     ctx, p = open_page(browser, m, "/dashboard.html", US)
-    check("dashboard.html (existing): loads without script errors", not p.errors, p.errors)
+    p.wait_for_timeout(1500)
+    check("dashboard (logged out): redirected to admin.html as before", p.url.endswith("/admin.html"), p.url)
+    check("dashboard (logged out): new sections made no admin API calls",
+          not m.hits("/rest/v1/orders") and not m.hits("/rest/v1/newsletter_subscribers") and not m.hits("select=*&order=sort_order"))
+    ctx.close()
+
+    # ───────── dashboard (logged in as admin) ─────────
+    ADMIN = "9f6bbfe8-2951-4344-b4b0-b590709e166c"
+    session = {"access_token": "fake.jwt.token", "token_type": "bearer", "expires_in": 3600, "expires_at": 4102444800,
+               "refresh_token": "r", "user": {"id": ADMIN, "email": "admin@example.com", "aud": "authenticated", "role": "authenticated",
+                                              "app_metadata": {}, "user_metadata": {}, "created_at": "2026-01-01T00:00:00Z"}}
+    token_store = {"sb-nskywauktmzcbrvdomun-auth-token": json.dumps(session)}
+    pk = [{"id": 1, "slug": "starter-website", "name": "Starter Website", "tagline": "t", "price_usd": 149, "price_inr": 7999, "is_active": True, "sort_order": 1},
+          {"id": 4, "slug": "old-one", "name": "Old One", "tagline": "", "price_usd": 10, "price_inr": None, "is_active": False, "sort_order": 9}]
+    base_order = {"package_name": "Starter Website", "customer_name": "Asha", "customer_email": "asha@example.com", "created_at": "2026-12-13T05:00:00Z", "paid_at": None, "notes": None}
+    orders = [
+        {**base_order, "id": "abcdef12-0000-0000-0000-000000000000", "amount": "7999.00", "currency": "INR", "country_code": "IN", "payment_method": "manual", "status": "pending"},
+        {**base_order, "id": "22222222-0000-0000-0000-000000000000", "amount": "149.00", "currency": "USD", "country_code": "US", "payment_method": "paypal", "status": "pending"},
+        {**base_order, "id": "33333333-0000-0000-0000-000000000000", "amount": "149.00", "currency": "USD", "country_code": "US", "payment_method": "paypal", "status": "paid", "paid_at": "2026-12-13T06:00:00Z"},
+    ]
+    subs = [{"email": "=cmd@example.com", "country_code": "DE", "consented_at": "2026-12-13T05:00:00Z", "source": "footer", "unsubscribe_token": "3f2b8c1e-0000-4000-8000-123456789abc", "unsubscribed_at": None},
+            {"email": "gone@example.com", "country_code": "US", "consented_at": "2026-12-12T05:00:00Z", "source": "footer", "unsubscribe_token": "4f2b8c1e-0000-4000-8000-123456789abc", "unsubscribed_at": "2026-12-13T01:00:00Z"}]
+    msgs = [{"id": 1, "name": "Ada", "email": "ada@example.com", "subject": "Hi", "message": "Hello", "created_at": "2026-12-13T05:00:00Z", "is_read": False,
+             "country_code": "DE", "phone": "+49 30 1234", "package_slug": "starter-website"}]
+    m = Mock(admin_packages=pk, orders=orders, subs=subs, messages=msgs)
+    ctx, p = open_page(browser, m, "/dashboard.html", US, storage=token_store)
+    p.on("dialog", lambda d: d.accept())
+    p.wait_for_selector("[data-package-id]")
+    exceptions = [e for e in p.errors if not e.startswith("console:")]
+    check("dashboard: stays on dashboard, no script exceptions", p.url.endswith("/dashboard.html") and not exceptions, (p.url, exceptions))
+    check("dashboard: sidebar has the new sections", all(p.locator(f".sidebar a[href='#{x}']").count() == 1 for x in ["packages", "orders", "newsletter"]))
+    check("dashboard: messages show country, phone and package", "Country: DE" in p.inner_text("#messagesList") and "+49 30 1234" in p.inner_text("#messagesList") if p.locator("#messagesList").count() else "Country: DE" in p.inner_text("#messages"), p.inner_text("#messages")[:300])
+    check("packages: all packages listed including hidden ones", p.locator("[data-package-id]").count() == 2)
+    card = p.locator("[data-package-id='1']")
+    card.locator("input[type=number]").nth(0).fill("0")
+    card.get_by_role("button", name="Save").click()
+    check("packages: invalid USD price is not sent", not m.patches("/rest/v1/packages") and "0 से ज्यादा" in card.inner_text())
+    card.locator("input[type=number]").nth(0).fill("155")
+    card.locator("input[type=number]").nth(1).fill("")
+    card.get_by_role("button", name="Save").click()
+    p.wait_for_function("document.querySelector(\"[data-package-id='1']\").innerText.includes('Saved')")
+    sent = m.patches("/rest/v1/packages")
+    check("packages: save sends numeric prices to the right row",
+          len(sent) == 1 and "id=eq.1" in sent[0][0] and sent[0][1]["price_usd"] == 155 and sent[0][1]["price_inr"] is None and sent[0][1]["is_active"] is True, sent)
+    check("packages: save is logged in admin activity", len(m.posts("/rest/v1/admin_activity")) >= 1)
+
+    check("orders: all orders listed", p.locator("[data-order-id]").count() == 3)
+    manual = p.locator("[data-order-id='abcdef12-0000-0000-0000-000000000000']")
+    paypal_pending = p.locator("[data-order-id='22222222-0000-0000-0000-000000000000']")
+    paid = p.locator("[data-order-id='33333333-0000-0000-0000-000000000000']")
+    check("orders: mark-paid offered only for pending UPI/bank orders",
+          manual.get_by_role("button", name="Mark as paid").count() == 1
+          and paypal_pending.get_by_role("button", name="Mark as paid").count() == 0
+          and paid.get_by_role("button").count() == 0)
+    check("orders: amounts formatted in their own currency", "\u20b97,999.00" in manual.inner_text() and "$149.00" in paypal_pending.inner_text(), manual.inner_text())
+    manual.get_by_role("button", name="Mark as paid").click()
+    p.wait_for_function("window.__x = 1") if False else p.wait_for_timeout(400)
+    sent = m.patches("/rest/v1/orders")
+    check("orders: mark paid only touches a pending manual order",
+          len(sent) == 1 and "payment_method=eq.manual" in sent[0][0] and "status=eq.pending" in sent[0][0]
+          and "id=eq.abcdef12" in sent[0][0] and sent[0][1]["status"] == "paid" and sent[0][1].get("paid_at"), sent)
+
+    with p.expect_download() as dl:
+        p.click("#downloadSubscribers")
+    csv_text = Path(dl.value.path()).read_text()
+    check("newsletter: only consented, active subscribers are counted", p.inner_text("#subscribersCount").startswith("1 "), p.inner_text("#subscribersCount"))
+    check("newsletter: CSV has unsubscribe links and is formula-safe",
+          "unsubscribe_link" in csv_text and "unsubscribe.html?token=3f2b8c1e-0000-4000-8000-123456789abc" in csv_text
+          and '"\'=cmd@example.com"' in csv_text, csv_text[:400])
+    ctx.close()
+
+    m = Mock(admin_packages=pk, orders=orders, subs=subs, order_patch_empty=True)
+    ctx, p = open_page(browser, m, "/dashboard.html", US, storage=token_store)
+    p.on("dialog", lambda d: d.accept())
+    p.wait_for_selector("[data-order-id]")
+    p.locator("[data-order-id='22222222-0000-0000-0000-000000000000']").get_by_role("button", name="Cancel order").click()
+    p.wait_for_timeout(500)
+    check("orders: an order that already changed is not overwritten, admin is told",
+          "पहले ही बदल चुका है" in p.locator("[data-order-id='22222222-0000-0000-0000-000000000000']").inner_text())
     ctx.close()
 
     # ───────── 12. mobile: no horizontal overflow, header fits ─────────
