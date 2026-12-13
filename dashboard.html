@@ -165,6 +165,15 @@ textarea {min-height:85px;resize:vertical}
     font-size:12px;
     margin:5px 0;
 }
+.reply-box {margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:8px}
+.reply-box textarea {width:100%;min-height:110px;box-sizing:border-box;margin:8px 0;resize:vertical}
+.reply-status {font-size:13px;margin:6px 0}
+.reply-status.error {color:#ff6b6b}
+.reply-status.ok {color:#4cd964}
+.reply-history {margin-top:10px}
+.reply-item {border-left:3px solid var(--accent);padding:8px 10px;margin:8px 0;background:var(--card);border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-item.failed {border-left-color:#ff6b6b}
+.badge.replied {background:#14452b;color:#4cd964}
 .message-line {
     color:#ffca58;
     margin-top:12px;
@@ -511,6 +520,7 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
 let allMessages = [];
+let repliesByMessage = {};
 let allProjects = [];
 let allActivities = [];
 let currentUser = null;
@@ -604,6 +614,16 @@ async function loadMessages() {
     }
 
     allMessages = data || [];
+
+    const rep = await db.from("message_replies").select("*")
+        .order("created_at",{ascending:true});
+    repliesByMessage = {};
+    if (!rep.error) {
+        (rep.data || []).forEach(r => {
+            (repliesByMessage[r.message_id] = repliesByMessage[r.message_id] || []).push(r);
+        });
+    }
+
     $("totalMessages").textContent = allMessages.length;
     $("newMessages").textContent = allMessages.filter(x => !x.is_read).length;
     displayMessages(allMessages);
@@ -642,19 +662,19 @@ function displayMessages(items) {
 
         const status = document.createElement("span");
         status.className = "badge";
-        status.textContent = item.is_read ? "Read" : "NEW MESSAGE";
+        status.textContent = item.replied_at ? "Replied" : (item.is_read ? "Read" : "NEW MESSAGE");
+        if (item.replied_at) status.classList.add("replied");
 
         const actions = document.createElement("div");
         actions.className = "actions";
 
-        const reply = document.createElement("a");
+        const reply = document.createElement("button");
         reply.className = "success";
-        reply.style.padding = "10px";
-        reply.style.borderRadius = "5px";
-        reply.style.color = "white";
-        reply.style.textDecoration = "none";
         reply.textContent = "Reply";
-        reply.href = "mailto:" + encodeURIComponent(item.email || "");
+        reply.onclick = () => {
+            panel.classList.toggle("hidden");
+            if (!panel.classList.contains("hidden")) panel.querySelector("textarea").focus();
+        };
 
         const read = document.createElement("button");
         read.className = "primary";
@@ -674,11 +694,99 @@ function displayMessages(items) {
             item.package_slug ? "Package: " + item.package_slug : ""
         ].filter(Boolean).join("  |  ");
 
+        const panel = buildReplyPanel(item);
+        panel.classList.add("hidden");
+
         card.append(title,name,email);
         if (extra.textContent) card.append(extra);
-        card.append(msg,date,status,actions);
+        card.append(msg,date,status);
+        const past = repliesByMessage[item.id] || [];
+        if (past.length) card.append(buildReplyHistory(past));
+        card.append(actions,panel);
         list.append(card);
     });
+}
+
+function buildReplyHistory(replies) {
+    const wrap = document.createElement("div");
+    wrap.className = "reply-history";
+    const h = document.createElement("p");
+    h.className = "muted";
+    h.textContent = "Your replies:";
+    wrap.append(h);
+    replies.forEach(r => {
+        const row = document.createElement("div");
+        row.className = "reply-item" + (r.status === "failed" ? " failed" : "");
+        const when = new Date(r.created_at).toLocaleString("en-IN");
+        row.textContent = (r.status === "failed" ? "[Not delivered] " : "") + r.body + "\n\n" + when;
+        wrap.append(row);
+    });
+    return wrap;
+}
+
+function buildReplyPanel(item) {
+    const box = document.createElement("div");
+    box.className = "reply-box";
+
+    const to = document.createElement("p");
+    to.className = "muted";
+    to.textContent = "Reply will be emailed to " + (item.email || "");
+
+    const area = document.createElement("textarea");
+    area.placeholder = "Type your reply...";
+    area.maxLength = 5000;
+
+    const send = document.createElement("button");
+    send.className = "primary";
+    send.textContent = "Send Reply";
+
+    const note = document.createElement("p");
+    note.className = "reply-status";
+
+    send.onclick = async () => {
+        const body = area.value.trim();
+        if (!body) {
+            note.className = "reply-status error";
+            note.textContent = "Please write a reply first.";
+            return;
+        }
+        send.disabled = true;
+        note.className = "reply-status";
+        note.textContent = "Sending...";
+
+        const sess = await db.auth.getSession();
+        const token = sess.data.session && sess.data.session.access_token;
+        if (!token) {
+            location.href = "admin.html";
+            return;
+        }
+
+        try {
+            const res = await fetch(SUPABASE_URL + "/functions/v1/send-reply", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,
+                    "apikey": SUPABASE_KEY
+                },
+                body: JSON.stringify({message_id: item.id, body})
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(out.error || ("Request failed (" + res.status + ")"));
+
+            await logActivity("Replied to Contact Message");
+            await loadMessages();
+            await loadActivity();
+            await loadNotifications();
+        } catch (err) {
+            note.className = "reply-status error";
+            note.textContent = "Reply was not sent: " + err.message;
+            send.disabled = false;
+        }
+    };
+
+    box.append(to,area,send,note);
+    return box;
 }
 
 async function updateRead(id,value) {
