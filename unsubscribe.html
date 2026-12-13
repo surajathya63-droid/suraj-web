@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-root="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsubscribe | Suraj Web</title>
+    <meta name="description" content="Unsubscribe from the Suraj Web newsletter.">
+    <meta name="theme-color" content="#08162a">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <link rel="alternate" hreflang="en" href="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <link rel="alternate" hreflang="en-IN" href="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <link rel="alternate" hreflang="en-US" href="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <link rel="alternate" hreflang="x-default" href="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <meta property="og:site_name" content="Suraj Web">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Unsubscribe | Suraj Web">
+    <meta property="og:description" content="Unsubscribe from the Suraj Web newsletter.">
+    <meta property="og:url" content="https://surajathya63-droid.github.io/suraj-web/unsubscribe.html">
+    <meta property="og:image" content="https://surajathya63-droid.github.io/suraj-web/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Unsubscribe | Suraj Web">
+    <meta name="twitter:description" content="Unsubscribe from the Suraj Web newsletter.">
+    <meta name="twitter:image" content="https://surajathya63-droid.github.io/suraj-web/assets/og-image.png">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb000'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='700' text-anchor='middle' fill='%232b1b00'%3ES%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/intl.css">
+    <script src="assets/config.js"></script>
+    <script src="assets/boot.js"></script>
+    <script src="assets/intl.js" defer></script>
+    <script src="assets/menu.js" defer></script>
+    
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+    <div class="wrap">
+        <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-text">Suraj Web</span></a>
+        <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu">Menu</button>
+        <nav class="nav" id="navMenu" aria-label="Main">
+            <a href="index.html#services">Services</a>
+            <a href="packages/">Packages</a>
+            <a href="index.html#about">About</a>
+            <a href="index.html#contact" class="nav-cta">Get in touch</a>
+        </nav>
+    </div>
+</header>
+
+<main id="main">
+    <div class="page-head"><div class="wrap"><h1>Unsubscribe</h1></div></div>
+    <div class="wrap">
+        <div class="prose">
+            <p id="unsubMsg" class="status" aria-live="polite">Checking your link...</p>
+            <p><a href="index.html">Back to the home page</a></p>
+        </div>
+    </div>
+</main>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var msg = document.getElementById("unsubMsg");
+    var token = new URLSearchParams(window.location.search).get("token") || "";
+    var C = window.SW_CONFIG || {};
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) {
+        msg.textContent = "This unsubscribe link is not valid. Use the link from the email we sent you, or contact us and we will remove you.";
+        msg.setAttribute("data-state", "error");
+        return;
+    }
+    fetch(C.SUPABASE_URL + "/rest/v1/rpc/unsubscribe_newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: C.SUPABASE_KEY },
+        body: JSON.stringify({ p_token: token })
+    }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+      .then(function (ok) {
+        msg.textContent = ok ? "You are unsubscribed. You will not receive further newsletters." : "We could not find that subscription. It may already be removed.";
+        msg.setAttribute("data-state", ok ? "ok" : "error");
+      })
+      .catch(function () {
+        msg.textContent = "Something went wrong. Please try again later or contact us.";
+        msg.setAttribute("data-state", "error");
+      });
+});
+</script>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <a href="index.html" class="brand"><span class="brand-mark" aria-hidden="true">S</span>Suraj Web</a>
+        <nav class="footer-nav" aria-label="Footer">
+            <a href="packages/">Packages</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+            <a href="index.html#contact">Contact</a>
+            <button type="button" class="footer-link-btn" data-privacy-choices hidden>Privacy choices</button>
+        </nav>
+        <section class="footer-news" aria-labelledby="newsTitle">
+            <h3 id="newsTitle">Newsletter</h3>
+            <p>Occasional emails about websites for small businesses. No spam, and you can unsubscribe at any time.</p>
+            <form data-newsletter data-source="footer" novalidate>
+                <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                <div class="row">
+                    <label class="sr-only" for="newsEmail">Email address</label>
+                    <input type="email" id="newsEmail" name="email" placeholder="you@example.com" required maxlength="254" autocomplete="email">
+                    <button type="submit" class="btn">Subscribe</button>
+                </div>
+                <label class="check"><input type="checkbox" name="consent" required><span data-consent-text>I agree to receive occasional emails from Suraj Web about web design tips and offers. I can unsubscribe at any time. See the <a href="privacy.html">privacy policy</a>.</span></label>
+                <p class="status" data-status aria-live="polite"></p>
+            </form>
+        </section>
+        <p class="copy">&copy; 2026 Suraj Web. All rights reserved.</p>
+    </div>
+</footer>
+<a href="https://wa.me/919238407778" class="whatsapp-btn" data-wa data-show-for="IN" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+</body>
+</html>

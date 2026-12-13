@@ -1,0 +1,53 @@
+[
+  {
+    "slug": "starter-website",
+    "name": "Starter Website",
+    "tagline": "A clean one-page site for a small business, service or personal brand.",
+    "description": "A fast, mobile-friendly one-page website with your services, a contact form and WhatsApp or email contact, ready to share with customers anywhere in the world.",
+    "features": [
+      "One-page responsive website",
+      "Contact form that sends enquiries to you",
+      "Basic SEO setup and social sharing preview",
+      "Help connecting a domain and hosting",
+      "One round of changes after review"
+    ],
+    "price_usd": 149,
+    "price_inr": 7999,
+    "delivery_days": 7,
+    "sort_order": 1
+  },
+  {
+    "slug": "business-website",
+    "name": "Business Website",
+    "tagline": "A multi-page website that explains what you offer and brings in enquiries.",
+    "description": "Up to five pages (home, services, about, contact and one more), designed for phones first, with SEO metadata, a contact form and an admin area to read your messages.",
+    "features": [
+      "Up to 5 responsive pages",
+      "Contact form with a private message inbox",
+      "SEO metadata and sitemap",
+      "Analytics set up with privacy-friendly consent",
+      "Two rounds of changes after review"
+    ],
+    "price_usd": 349,
+    "price_inr": 17999,
+    "delivery_days": 14,
+    "sort_order": 2
+  },
+  {
+    "slug": "online-store-website",
+    "name": "Online Store",
+    "tagline": "Product pages, a cart flow and order handling for selling online.",
+    "description": "A store website with product pages, country-aware pricing and an order flow, built on a database you own, with an admin dashboard to manage products and orders.",
+    "features": [
+      "Product listing and product pages",
+      "Country-aware pricing and checkout",
+      "Admin dashboard for products and orders",
+      "SEO-friendly product pages",
+      "Three rounds of changes after review"
+    ],
+    "price_usd": 799,
+    "price_inr": 39999,
+    "delivery_days": 28,
+    "sort_order": 3
+  }
+]

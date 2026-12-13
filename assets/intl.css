@@ -1,0 +1,304 @@
+/* Suraj Web: styles for the international upgrade. Loaded after style.css. */
+
+/* ───────── country-specific visibility (set early by boot.js) ───────── */
+
+html[data-country]:not([data-country="IN"]) [data-show-for="IN"] { display: none !important; }
+html[data-country="IN"] [data-hide-for="IN"] { display: none !important; }
+
+[hidden] { display: none !important; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.small { font-size: 0.92rem; }
+.rate-note { margin-top: 10px; font-size: 0.88rem; color: var(--muted); min-height: 1.2em; }
+
+/* ───────── region picker ───────── */
+
+.region { margin-left: auto; margin-right: 22px; }
+
+.region-btn {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #fff;
+    background: transparent;
+    border: 2px solid #3a5778;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.region-btn:hover { border-color: #fff; }
+.region-short { display: none; }
+
+.region-dialog {
+    width: calc(100% - 32px);
+    max-width: 420px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    color: var(--text);
+    background: #fff;
+    --focus: #1558d6;
+}
+.region-dialog::backdrop { background: rgba(8, 22, 42, 0.62); }
+.region-dialog form { display: grid; gap: 10px; padding: 26px; }
+.region-dialog h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.region-dialog label { font-weight: 700; font-size: 0.92rem; }
+.region-dialog .btn { justify-self: start; margin-top: 8px; background: var(--navy); color: #fff; }
+.region-dialog .btn:hover { background: #16345a; }
+
+/* ───────── shared form controls ───────── */
+
+.form { display: grid; gap: 16px; }
+.form label, .form .label { display: block; margin-bottom: 6px; font-size: 0.92rem; font-weight: 700; }
+
+.form input[type="text"], .form input[type="email"], .form input[type="tel"],
+.form select, .form textarea,
+#contactForm select, #contactForm input[type="tel"], .region-dialog select {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 1.5px solid var(--soft);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+.form input:focus, .form select:focus, .form textarea:focus,
+#contactForm select:focus, #contactForm input[type="tel"]:focus { border-color: var(--navy); }
+
+.form .check, #contactForm .check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 400;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin: 0;
+}
+.form .check input, #contactForm .check input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--navy);
+}
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.form .btn { justify-self: start; }
+.form .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+[data-state="ok"] { color: #0b6b3a; }
+[data-state="error"] { color: #b42318; }
+.status { min-height: 1.5em; font-weight: 500; }
+
+.btn.btn-quiet { background: transparent; color: inherit; border-color: currentColor; }
+.btn.btn-quiet:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* ───────── page frame for generated pages ───────── */
+
+.crumbs { padding: 24px 0 0; font-size: 0.92rem; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+
+.page-head { background: var(--paper); padding: 40px 0 52px; }
+.page-head h1 { font-size: clamp(2rem, 4.4vw, 3rem); margin-top: 14px; }
+.page-head .lead { margin-top: 14px; color: var(--muted); max-width: 36em; font-size: 1.15rem; }
+
+.prose { max-width: 44em; padding: 8px 0 72px; }
+.prose h2 { font-size: 1.5rem; margin: 40px 0 12px; }
+.prose p, .prose ul { margin-top: 12px; color: var(--text); }
+.prose ul { padding-left: 1.2em; list-style: disc; }
+.prose li + li { margin-top: 6px; }
+.prose .updated { color: var(--muted); font-size: 0.92rem; }
+
+/* ───────── packages ───────── */
+
+.pkg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+}
+
+.pkg {
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+.pkg h3 { font-size: 1.3rem; }
+.pkg .tagline { margin-top: 8px; color: var(--muted); }
+.pkg .price { display: block; margin-top: 20px; font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.pkg .price-sub { font-size: 0.88rem; color: var(--muted); }
+.pkg ul { margin: 20px 0 26px; }
+.pkg .btn { margin-top: auto; background: var(--navy); color: #fff; }
+.pkg .btn:hover { background: #16345a; }
+
+.ticks li { position: relative; padding: 7px 0 7px 24px; }
+.ticks li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--gold);
+}
+
+.product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: start; padding: 44px 0 84px; }
+.product-price { margin: 22px 0 4px; font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.product h2 { font-size: 1.4rem; margin: 34px 0 6px; }
+.product .desc { margin-top: 18px; color: var(--muted); max-width: 36em; }
+.facts { margin-top: 16px; color: var(--muted); }
+
+.checkout-card {
+    position: sticky;
+    top: 92px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px -28px rgba(8, 22, 42, 0.45);
+}
+.checkout-card h2 { margin: 0 0 16px; font-size: 1.3rem; }
+.checkout-card .charge-note { margin: 4px 0 0; font-size: 0.92rem; color: var(--muted); }
+.checkout-card .charge-note a { color: var(--focus); }
+.checkout-card .btn { background: var(--navy); color: #fff; width: 100%; justify-self: stretch; }
+.checkout-card .btn:hover:not([disabled]) { background: #16345a; }
+.checkout-card .btn.btn-wa { background: var(--wa); color: var(--wa-ink); }
+.checkout-card .result { outline: none; }
+.checkout-card .result h3 { margin-bottom: 10px; }
+.checkout-card .result p { margin-bottom: 10px; }
+#paypalMount { margin-top: 6px; min-height: 48px; }
+
+.ask { margin-top: 22px; font-size: 0.95rem; color: var(--muted); }
+.ask a { color: var(--text); font-weight: 600; }
+
+.share { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.share a, .share button {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.share a:hover, .share button:hover { border-color: var(--navy); }
+
+/* ───────── footer: newsletter and links ───────── */
+
+.footer-news {
+    flex: 1 1 100%;
+    padding: 22px 0;
+    border-top: 1px solid #16304f;
+    border-bottom: 1px solid #16304f;
+}
+.footer-news h3 { color: #fff; font-size: 1.05rem; }
+.footer-news p { margin-top: 6px; max-width: 34em; }
+.footer-news form { display: grid; gap: 12px; margin-top: 14px; max-width: 34em; }
+.footer-news .row { display: flex; gap: 10px; }
+.footer-news input[type="email"] {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    border: 1.5px solid var(--soft);
+    border-radius: 8px;
+    padding: 11px 14px;
+}
+.footer-news .check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; line-height: 1.5; }
+.footer-news .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--gold); }
+.footer-news .check a { color: #fff; }
+.footer-news [data-state="ok"] { color: #7ee2a8; }
+.footer-news [data-state="error"] { color: #ffb4a8; }
+.footer-news .status { min-height: 1.4em; font-size: 0.92rem; }
+.footer-link-btn {
+    font: inherit;
+    color: var(--soft);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+}
+.footer-link-btn:hover { color: #fff; }
+
+/* ───────── analytics consent banner ───────── */
+
+.consent {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 80;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    color: #fff;
+    background: var(--ink);
+    border: 1px solid #27425f;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    --focus: var(--gold);
+}
+.consent p { font-size: 0.95rem; line-height: 1.5; }
+.consent a { color: var(--gold); }
+.consent-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.consent-actions .btn { padding: 10px 18px; }
+
+/* ───────── index.html additions ───────── */
+
+.band-packages .section-head { max-width: 38em; }
+.band-packages .more { margin-top: 36px; }
+.band-packages .more a { font-weight: 700; }
+
+#contactForm .field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+#contactForm .hint { margin-top: 5px; font-size: 0.85rem; color: var(--muted); }
+.contact-copy .alt { margin: 0 0 24px; color: var(--soft); }
+
+/* ───────── tablet and phone ───────── */
+
+@media (max-width: 920px) {
+    .pkg-grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+    .product { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 32px; }
+    .checkout-card { position: static; }
+}
+
+@media (max-width: 640px) {
+    .region { margin-right: 12px; }
+    .region-long { display: none; }
+    .region-short { display: inline; }
+    .region-btn { padding: 6px 10px; }
+    .brand { font-size: 1.15rem; }
+    .site-header .wrap { gap: 4px; }
+    #contactForm .field-row { grid-template-columns: minmax(0, 1fr); }
+    .footer-news .row { flex-direction: column; }
+    .footer-news .btn { width: 100%; }
+    .consent { left: 10px; right: 10px; bottom: 10px; }
+    .consent-actions .btn { flex: 1 1 100%; }
+    .pkg, .checkout-card { padding: 22px; }
+}
+
+@media (max-width: 360px) {
+    .brand-text { display: none; }
+}

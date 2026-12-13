@@ -1,16 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-root="">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suraj Web | Websites for businesses</title>
-    <meta name="description" content="Suraj Web builds fast, mobile-friendly websites for shops, services, schools and growing brands. From a simple business page to a full online store.">
+    <title>Suraj Web | Websites for businesses in India and worldwide</title>
+    <meta name="description" content="Suraj Web builds fast, mobile-friendly websites for shops, services, schools and growing brands. Fixed-price packages in INR and USD, from a simple business page to a full online store.">
     <meta name="theme-color" content="#08162a">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <!-- seo:start -->
+    <link rel="canonical" href="https://surajathya63-droid.github.io/suraj-web/">
+    <link rel="alternate" hreflang="en" href="https://surajathya63-droid.github.io/suraj-web/">
+    <link rel="alternate" hreflang="en-IN" href="https://surajathya63-droid.github.io/suraj-web/">
+    <link rel="alternate" hreflang="en-US" href="https://surajathya63-droid.github.io/suraj-web/">
+    <link rel="alternate" hreflang="x-default" href="https://surajathya63-droid.github.io/suraj-web/">
+    <meta property="og:site_name" content="Suraj Web">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Suraj Web | Websites for businesses in India and worldwide">
+    <meta property="og:description" content="Suraj Web builds fast, mobile-friendly websites for shops, services, schools and growing brands. Fixed-price packages in INR and USD, from a simple business page to a full online store.">
+    <meta property="og:url" content="https://surajathya63-droid.github.io/suraj-web/">
+    <meta property="og:image" content="https://surajathya63-droid.github.io/suraj-web/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="en_IN">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Suraj Web | Websites for businesses in India and worldwide">
+    <meta name="twitter:description" content="Suraj Web builds fast, mobile-friendly websites for shops, services, schools and growing brands. Fixed-price packages in INR and USD, from a simple business page to a full online store.">
+    <meta name="twitter:image" content="https://surajathya63-droid.github.io/suraj-web/assets/og-image.png">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Suraj Web","url":"https://surajathya63-droid.github.io/suraj-web/","image":"https://surajathya63-droid.github.io/suraj-web/assets/og-image.png","description":"Web developer building fast, mobile-friendly websites and online stores for businesses in India and worldwide.","areaServed":[{"@type":"Country","name":"IN"},{"@type":"Country","name":"US"},{"@type":"Country","name":"GB"},{"@type":"Country","name":"CA"},{"@type":"Country","name":"AU"},{"@type":"Country","name":"AE"},{"@type":"Country","name":"SG"}],"availableLanguage":"English","contactPoint":[{"@type":"ContactPoint","contactType":"sales","availableLanguage":"English","url":"https://surajathya63-droid.github.io/suraj-web/index.html#contact"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Suraj Web","url":"https://surajathya63-droid.github.io/suraj-web/","inLanguage":"en"}</script>
+<!-- seo:end -->
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffb000'/%3E%3Ctext x='16' y='23' font-family='Arial' font-size='20' font-weight='700' text-anchor='middle' fill='%232b1b00'%3ES%3C/text%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/fonts.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/intl.css">
+    <script src="assets/config.js"></script>
+    <script src="assets/boot.js"></script>
+    <script src="assets/intl.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -19,12 +45,13 @@
 
 <header class="site-header">
     <div class="wrap">
-        <a href="#home" class="brand"><span class="brand-mark" aria-hidden="true">S</span>Suraj Web</a>
+        <a href="#home" class="brand"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-text">Suraj Web</span></a>
 
         <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navMenu">Menu</button>
 
         <nav class="nav" id="navMenu" aria-label="Main">
             <a href="#services">Services</a>
+            <a href="#packages">Packages</a>
             <a href="#process">How it works</a>
             <a href="#about">About</a>
             <a href="#contact" class="nav-cta">Get in touch</a>
@@ -46,7 +73,8 @@
             </p>
             <div class="cta-row">
                 <a href="#contact" class="btn">Start your website</a>
-                <a href="https://wa.me/919238407778" class="btn btn-line" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                <a href="https://wa.me/919238407778" class="btn btn-line" data-wa data-show-for="IN" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                <a href="#packages" class="btn btn-line" data-hide-for="IN">See packages and prices</a>
             </div>
         </div>
 
@@ -109,6 +137,60 @@
     </div>
 </section>
 
+<!-- packages:start -->
+<section id="packages" class="band band-white band-packages">
+    <div class="wrap">
+        <div class="section-head">
+            <h2>Website packages</h2>
+            <p>Fixed prices, in rupees for India and dollars for everyone else. Choose your country at the top of the page.</p>
+        </div>
+        <div class="pkg-grid">
+            <article class="pkg" data-slug="starter-website">
+                <h3>Starter Website</h3>
+                <p class="tagline">A clean one-page site for a small business, service or personal brand.</p>
+                <span class="price" data-usd="149.00" data-inr="7999.00">$149</span>
+                <span class="price-sub">one-time price, about 7 days</span>
+                <ul class="ticks">
+                    <li>One-page responsive website</li>
+                    <li>Contact form that sends enquiries to you</li>
+                    <li>Basic SEO setup and social sharing preview</li>
+                    <li>Help connecting a domain and hosting</li>
+                </ul>
+                <a class="btn" href="packages/starter-website/">View details<span class="sr-only"> for Starter Website</span></a>
+            </article>
+            <article class="pkg" data-slug="business-website">
+                <h3>Business Website</h3>
+                <p class="tagline">A multi-page website that explains what you offer and brings in enquiries.</p>
+                <span class="price" data-usd="349.00" data-inr="17999.00">$349</span>
+                <span class="price-sub">one-time price, about 14 days</span>
+                <ul class="ticks">
+                    <li>Up to 5 responsive pages</li>
+                    <li>Contact form with a private message inbox</li>
+                    <li>SEO metadata and sitemap</li>
+                    <li>Analytics set up with privacy-friendly consent</li>
+                </ul>
+                <a class="btn" href="packages/business-website/">View details<span class="sr-only"> for Business Website</span></a>
+            </article>
+            <article class="pkg" data-slug="online-store-website">
+                <h3>Online Store</h3>
+                <p class="tagline">Product pages, a cart flow and order handling for selling online.</p>
+                <span class="price" data-usd="799.00" data-inr="39999.00">$799</span>
+                <span class="price-sub">one-time price, about 28 days</span>
+                <ul class="ticks">
+                    <li>Product listing and product pages</li>
+                    <li>Country-aware pricing and checkout</li>
+                    <li>Admin dashboard for products and orders</li>
+                    <li>SEO-friendly product pages</li>
+                </ul>
+                <a class="btn" href="packages/online-store-website/">View details<span class="sr-only"> for Online Store</span></a>
+            </article>
+        </div>
+        <p class="rate-note" data-rate-note></p>
+        <p class="more"><a href="packages/">Compare all packages</a></p>
+    </div>
+</section>
+<!-- packages:end -->
+
 <section id="process" class="band band-white">
     <div class="wrap">
         <div class="section-head">
@@ -167,22 +249,40 @@
     <div class="wrap contact-grid">
         <div class="contact-copy">
             <h2>Tell me about your project</h2>
-            <p>
+            <p data-show-for="IN">
                 Share what you want to build and I'll get back to you.
                 For a quicker reply, message me on WhatsApp.
             </p>
-            <a href="https://wa.me/919238407778" class="btn btn-wa" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+            <p data-hide-for="IN">
+                Share what you want to build, where your customers are and what you need.
+                I work with clients worldwide and reply to every enquiry by email.
+            </p>
+            <a href="https://wa.me/919238407778" class="btn btn-wa" data-wa data-show-for="IN" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
         </div>
 
         <div class="form-panel">
             <form id="contactForm">
-                <div>
-                    <label for="name">Your name</label>
-                    <input type="text" id="name" required maxlength="100" autocomplete="name">
+                <div class="hp" aria-hidden="true"><label>Website <input type="text" id="contactWebsite" tabindex="-1" autocomplete="off"></label></div>
+                <div class="field-row">
+                    <div>
+                        <label for="name">Your name</label>
+                        <input type="text" id="name" required maxlength="100" autocomplete="name">
+                    </div>
+                    <div>
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required maxlength="254" autocomplete="email">
+                    </div>
                 </div>
-                <div>
-                    <label for="email">Email</label>
-                    <input type="email" id="email" required maxlength="254" autocomplete="email">
+                <div class="field-row">
+                    <div>
+                        <label for="contactCountry">Country</label>
+                        <select id="contactCountry" required autocomplete="country"></select>
+                    </div>
+                    <div>
+                        <label for="phone">Phone or WhatsApp (optional)</label>
+                        <input type="tel" id="phone" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="+1 555 0100">
+                        <p class="hint">Include your country code.</p>
+                    </div>
                 </div>
                 <div>
                     <label for="subject">Subject</label>
@@ -192,6 +292,7 @@
                     <label for="message">Your message</label>
                     <textarea id="message" required maxlength="3000"></textarea>
                 </div>
+                <label class="check"><input type="checkbox" id="contactConsent" required><span>I agree that Suraj Web may use these details to reply to my enquiry. See the <a href="privacy.html">privacy policy</a>.</span></label>
 
                 <button type="submit" class="btn" id="submitButton">Send message</button>
                 <p id="successMessage" aria-live="polite"></p>
@@ -207,16 +308,38 @@
         <a href="#home" class="brand"><span class="brand-mark" aria-hidden="true">S</span>Suraj Web</a>
         <nav class="footer-nav" aria-label="Footer">
             <a href="#services">Services</a>
+            <a href="#packages">Packages</a>
             <a href="#process">How it works</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+            <button type="button" class="footer-link-btn" data-privacy-choices hidden>Privacy choices</button>
         </nav>
+        <!-- newsletter:start -->
+        <section class="footer-news" aria-labelledby="newsTitle">
+            <h3 id="newsTitle">Newsletter</h3>
+            <p>Occasional emails about websites for small businesses. No spam, and you can unsubscribe at any time.</p>
+            <form data-newsletter data-source="footer" novalidate>
+                <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+                <div class="row">
+                    <label class="sr-only" for="newsEmail">Email address</label>
+                    <input type="email" id="newsEmail" name="email" placeholder="you@example.com" required maxlength="254" autocomplete="email">
+                    <button type="submit" class="btn">Subscribe</button>
+                </div>
+                <label class="check"><input type="checkbox" name="consent" required><span data-consent-text>I agree to receive occasional emails from Suraj Web about web design tips and offers. I can unsubscribe at any time. See the <a href="privacy.html">privacy policy</a>.</span></label>
+                <p class="status" data-status aria-live="polite"></p>
+            </form>
+        </section>
+<!-- newsletter:end -->
         <p class="copy">&copy; <span id="year">2026</span> Suraj Web. All rights reserved.</p>
     </div>
 </footer>
 
 <a href="https://wa.me/919238407778"
    class="whatsapp-btn"
+   data-wa
+   data-show-for="IN"
    target="_blank"
    rel="noopener noreferrer">
     WhatsApp
@@ -291,16 +414,59 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     if (form) {
+        const countrySelect = document.getElementById("contactCountry");
+        const params = new URLSearchParams(window.location.search);
+        const rawPackage = params.get("package") || "";
+        const packageSlug = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(rawPackage) && rawPackage.length <= 60 ? rawPackage : "";
+
+        function fillCountry() {
+            if (window.SW && countrySelect) {
+                window.SW.fillCountrySelect(countrySelect, window.SWR.country, "Select your country");
+            }
+        }
+
+        // Pre-fill the subject when the visitor arrives from a package page.
+        function prefillSubject() {
+            if (!packageSlug) return;
+            const heading = document.querySelector('.pkg[data-slug="' + packageSlug + '"] h3');
+            document.getElementById("subject").value = "Question about the " + (heading ? heading.textContent : packageSlug) + " package";
+        }
+
+        fillCountry();
+        prefillSubject();
+        document.addEventListener("sw:region", function () {
+            if (countrySelect && !countrySelect.value) fillCountry();
+        });
+        if (countrySelect) {
+            countrySelect.addEventListener("change", function () {
+                if (countrySelect.value) window.SWR.setCountry(countrySelect.value);
+            });
+        }
+
         form.addEventListener("submit", async function (event) {
             event.preventDefault();
+
+            // Honeypot: real visitors never see or fill this field.
+            if (document.getElementById("contactWebsite").value) {
+                say("Thanks, your message was sent.", "ok");
+                return;
+            }
 
             const name = document.getElementById("name").value.trim();
             const email = document.getElementById("email").value.trim();
             const subject = document.getElementById("subject").value.trim();
             const message = document.getElementById("message").value.trim();
+            const country_code = countrySelect ? countrySelect.value : "";
+            const phone = document.getElementById("phone").value.trim();
+            const consent = document.getElementById("contactConsent").checked;
 
-            if (!name || !email || !subject || !message) {
-                say("Fill in every field before sending.", "error");
+            if (!name || !email || !subject || !message || !country_code) {
+                say("Fill in every required field before sending.", "error");
+                return;
+            }
+
+            if (!consent) {
+                say("Please tick the box to agree before sending.", "error");
                 return;
             }
 
@@ -311,13 +477,20 @@ document.addEventListener("DOMContentLoaded", async function () {
             try {
                 const { error } = await supabaseClient
                     .from("messages")
-                    .insert([{ name, email, subject, message }]);
+                    .insert([{
+                        name, email, subject, message,
+                        country_code,
+                        phone: phone || null,
+                        package_slug: packageSlug || null
+                    }]);
 
                 if (error) throw error;
 
                 say("Thanks, your message was sent.", "ok");
 
                 form.reset();
+                fillCountry();
+                prefillSubject();
 
             } catch (error) {
                 console.error("Supabase Error:", error);

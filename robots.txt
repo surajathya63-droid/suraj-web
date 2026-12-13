@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /unsubscribe.html
+
+Sitemap: https://surajathya63-droid.github.io/suraj-web/sitemap.xml
