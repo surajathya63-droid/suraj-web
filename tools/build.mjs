@@ -105,6 +105,7 @@ function head({ root, title, description, path: p, ogType, ld = [], noindex = fa
     <script src="${root}assets/boot.js"></script>
     <script src="${root}assets/intl.js" defer></script>
     <script src="${root}assets/menu.js" defer></script>
+    <script src="${root}assets/support-widget.js" data-endpoint="${site.supabaseUrl}/functions/v1/support-chat" data-name="Suraj Web Support" data-bottom="84" defer></script>
     ${ld.map(jsonLd).join("\n    ")}
 </head>
 <body>
